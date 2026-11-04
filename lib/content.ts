@@ -6,14 +6,14 @@
  * `lib/data.ts` / resume record — no invented employers, metrics, or quotes.
  */
 
+/**
+ * Verified personal details only. No city, no employer-issued title beyond
+ * what the internship was called, no invented availability claims.
+ */
 export const PROFILE = {
   name: "Rupsha Das",
   role: "Full-Stack Developer",
-  oneLiner: "I build reliable software people actually enjoy using.",
-  standpoints:
-    "I work across web, AI-assisted products, and embedded systems — from React frontends to Node backends to on-device ML. I care about the unglamorous parts: predictable APIs, honest loading states, and software that behaves the same on day 200 as day 1.",
-  location: "Kolkata · Hyderabad · Remote-friendly",
-  availability: "Open to full-time roles & select freelance",
+  oneLiner: "I take ideas from first concept to working product.",
   email: "dasrupsha2020@gmail.com",
   phone: "+91 90730 40582",
   phoneHref: "tel:+919073040582",
@@ -54,28 +54,29 @@ export const SOCIAL_LINKS: SocialLink[] = [
 ];
 
 export const NAV_LINKS = [
-  { label: "Work", href: "/work" },
-  { label: "Experience", href: "/#experience" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Work", href: "/#work" },
+  { label: "Journey", href: "/#journey" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
 ] as const;
 
 /* ---------------- experience ---------------- */
 
 export type ExperienceLink = { label: string; href: string };
 
+/**
+ * Internships only — the two that are on record. Dates and cities are
+ * deliberately absent: they were never verified, so they are not shown.
+ */
 export type Experience = {
   id: string;
   index: string;
   company: string;
   role: string;
-  location: string;
-  dates: string;
   summary: string;
   responsibilities: string[];
-  impact: string[];
   stack: string[];
-  links: ExperienceLink[];
+  links?: ExperienceLink[];
 };
 
 export const EXPERIENCE: Experience[] = [
@@ -83,44 +84,32 @@ export const EXPERIENCE: Experience[] = [
     id: "zedblox",
     index: "01",
     company: "ZedBlox",
-    role: "Full-Stack Intern",
-    location: "Hyderabad, India",
-    dates: "Aug 2025 — Jul 2026",
+    role: "Full-Stack Development / Engineering Intern",
     summary:
-      "End-to-end product engineering on an IoT platform serving 1,000+ connected medical devices — admin and customer consoles, REST APIs, and an LLM-powered telemetry analytics assistant for conversational shipment diagnostics.",
+      "Frontend engineering, backend integration and AI/ML-related development on a live product — building the admin side of things and modernising how it looks and behaves.",
     responsibilities: [
-      "Built features across the Admin Console (dashboards, device management, RBAC, activity logging) and the Customer Console on a shared backend.",
-      "Designed Node.js + Express + MongoDB aggregation endpoints behind paginated, filterable REST APIs.",
-      "Added OTP-protected OTA update flows and stream-based CSV/PDF report exports.",
-      "Prototyped conversational device analytics: query understanding, device context, and grounded answers over telemetry data.",
+      "Frontend engineering across administrative dashboards and internal tools.",
+      "Backend integration — connecting consoles, services and data flows.",
+      "Device management and analytics surfaces for day-to-day operations.",
+      "UI modernisation of existing screens.",
+      "AI/ML-related development work alongside the product team.",
     ],
-    impact: [
-      "1,000+ connected medical devices served (ActiPod & SafePod telemetry unified).",
-      "−65% API payload size and +92% query performance on key aggregation endpoints.",
-      "−40% dashboard latency; −50% report-generation time via streaming exports.",
-    ],
-    stack: ["React", "Next.js", "Node.js", "Express", "MongoDB", "OpenAI", "Gemini", "REST APIs", "RBAC"],
+    stack: ["React", "Next.js", "Node.js", "REST APIs", "MongoDB", "AI / ML"],
     links: [],
   },
   {
     id: "ieee-cis",
     index: "02",
-    company: "IEEE Computational Intelligence Society",
+    company: "IEEE Computational Intelligence Society, Kolkata",
     role: "Embedded Systems Intern",
-    location: "Kolkata, India",
-    dates: "Jun 2025 — Jul 2025",
     summary:
-      "Built an autonomous edge-AI vehicle on the ESP32-S3: a quantized YOLOv5n model for real-time detection plus firmware tying together vision, motors, sensors, and radios under tight memory and power budgets.",
+      "Worked on an autonomous vehicle prototype — vision, firmware and sensors brought together on a microcontroller.",
     responsibilities: [
-      "Quantized and deployed YOLOv5n (int8) for real-time on-device object detection and navigation.",
-      "Wrote firmware integrating camera inference, motor control, ultrasonic sensing, IR wheel encoders, and wireless comms.",
-      "Tuned sensor fusion for obstacle avoidance and localization on constrained hardware.",
+      "ESP32-S3 firmware for the vehicle platform.",
+      "YOLOv5n model work for computer-vision-based detection.",
+      "Sensor integration and the plumbing between vision, motors and control.",
     ],
-    impact: [
-      "Real-time inference running on-device (no cloud round-trip for navigation decisions).",
-      "Working autonomy demo: detect → avoid → re-localize loop on the competition rig.",
-    ],
-    stack: ["ESP32-S3", "YOLOv5n", "Computer Vision", "Edge AI", "Sensor Fusion", "Embedded C"],
+    stack: ["ESP32-S3", "YOLOv5n", "Computer Vision", "Sensor Integration", "Embedded C"],
     links: [],
   },
 ];
@@ -137,6 +126,10 @@ export type Project = {
   slug: string;
   index: string;
   title: string;
+  /** Short editorial category stamp, e.g. "AI PRODUCT · SOLO BUILD". */
+  category: string;
+  /** Year shown on the editorial spread. */
+  year: string;
   strapline: string;
   role: string;
   problem: string;
@@ -145,81 +138,93 @@ export type Project = {
   accent: "moss" | "clay" | "ochre" | "skye";
   links: { demo?: string; github?: string };
   facts: { label: string; value: string }[];
+  /**
+   * Real screenshot path when one exists. Projects without a public
+   * screenshot render as typographic plates instead — never fake art.
+   */
+  image?: string;
+  imageAlt?: string;
   body: CaseSection[];
 };
 
 export const PROJECTS: Project[] = [
   {
     slug: "telemetry-assistant",
-    index: "01",
-    title: "Telemetry Analytics Assistant",
-    strapline: "Conversational diagnostics over live IoT telemetry.",
-    role: "Full-stack engineer — API design, data pipelines, assistant integration, admin UI.",
+    index: "02",
+    title: "ZedBlox Admin Console",
+    category: "IOT PLATFORM · INTERNSHIP",
+    year: "2025",
+    strapline: "Admin dashboards, device management, analytics and APIs.",
+    role: "Full-stack development / engineering intern — frontend, backend integration, dashboards.",
     problem:
-      "Support and ops staff at an IoT platform had to read raw telemetry tables to answer simple questions: is this shipment healthy, which devices are anomalous, what drained this battery? The data existed; the answers were buried.",
+      "An administrative platform running day-to-day operations: dashboards, device management and analytics all had to stay fast, legible and dependable for the people using them all day.",
     outcome:
-      "An LLM-backed assistant (OpenAI GPT + Google Gemini) that answers shipment-health questions conversationally, grounded in live device context — alongside aggregation APIs that cut payloads by 65% and sped queries by 92%.",
-    stack: ["Node.js", "Express", "MongoDB", "React", "OpenAI", "Gemini", "REST APIs"],
+      "Frontend engineering and backend integration across the admin console — device management, analytics surfaces, API wiring and a UI modernisation pass, plus AI/ML-related development alongside the product team.",
+    stack: ["React", "Next.js", "Node.js", "REST APIs", "MongoDB", "AI / ML"],
     accent: "moss",
     links: {},
     facts: [
-      { label: "Devices in scope", value: "1,000+" },
-      { label: "Payload reduction", value: "−65%" },
-      { label: "Query speedup", value: "+92%" },
+      { label: "Type", value: "Admin console" },
+      { label: "Context", value: "Product internship" },
+      { label: "Scope", value: "Frontend + backend" },
     ],
     body: [
       {
         heading: "Context & constraints",
         paragraphs: [
-          "ZedBlox runs connected medical devices (ActiPod & SafePod) that stream telemetry continuously. Two consoles — admin and customer — share one backend. The team was small, the data volume large, and reliability non-negotiable: these are medical devices, so a wrong or hallucinated answer is worse than no answer.",
-          "My constraint set: keep everything behind the existing auth model (RBAC + OTP-protected actions), don't balloon API payloads for low-bandwidth clients, and make the AI layer explainable — every answer traceable to real readings.",
+          "ZedBlox is where my internship happened: an existing product with real users, real data and conventions I did not get to choose. The job was not to rewrite it — it was to extend it without breaking what already worked.",
+          "That shaped every decision below: match the existing stack, keep changes reviewable, and prefer the boring option when the boring option is the one the team can maintain after I leave.",
         ],
       },
       {
-        heading: "Reasoning & design decisions",
+        heading: "What I worked on",
         paragraphs: [
-          "I split the problem in two. First, the data layer: MongoDB aggregation pipelines that pre-shape telemetry (rollups, anomaly flags, battery-health series) so the API returns answers, not raw dumps. Routable pagination and synced filters mean the admin UI and the assistant query the same shaped endpoints.",
-          "Second, the assistant layer: an LLM that receives structured device context (not free-form dumps) with strict instructions to cite readings and refuse when data is missing. GPT and Gemini were both wired so the team could compare cost, latency, and answer quality per query type.",
+          "The work spanned both sides of the wire. On the frontend: administrative dashboards, device management screens and analytics views, plus a modernisation pass on UI that had accumulated friction over time.",
+          "On the backend: integration work — endpoints, data flows and the contracts the consoles depend on.",
         ],
         bullets: [
-          "Aggregation-first APIs: shape data in MongoDB, not in the browser — hence the −65% payloads.",
-          "Shared endpoints for UI + assistant: one source of truth for 'what does healthy look like'.",
-          "Grounded prompting with refusal behavior: no telemetry, no answer — an explicit 'I can't tell from available data'.",
-          "RBAC enforced at the endpoint, not the UI: the assistant can never see devices the user can't.",
+          "Administrative dashboards and internal tooling.",
+          "Device management and analytics surfaces.",
+          "Backend integration and REST API work.",
+          "UI modernisation of existing screens.",
+          "AI/ML-related development alongside the product team.",
         ],
       },
       {
         heading: "Implementation notes",
         paragraphs: [
-          "Express routes with validation middleware, MongoDB aggregation builders composed per filter set, and streaming CSV/PDF exports (Node streams, not buffered strings) so large reports don't spike memory. On the frontend, the analytics views share filter state via the URL — a report is a link you can send someone.",
-          "Battery-health analysis and anomaly detection run as scheduled rollups, so conversational queries read precomputed series instead of scanning raw collections at chat speed.",
+          "Most of the value came from consistency rather than novelty: shared components, predictable list and table behaviour, filters that survive a reload, and loading and empty states that tell the truth instead of leaving a blank panel.",
         ],
       },
       {
         heading: "Tradeoffs & what I'd improve",
         paragraphs: [
-          "Dual-model support added genuine comparison value but doubled prompt-maintenance surface; in hindsight I'd have abstracted the provider behind one interface earlier. I'd also add evaluation harnesses — a fixed set of telemetry Q&A with expected readings — before expanding the assistant's scope, and cache hot rollups at the edge for the slowest dashboards.",
+          "An internship is a finite window, so some clean-ups stayed on the wishlist. If I returned, I would push harder on automated coverage for the aggregation endpoints and on documenting the API contracts as they stand today.",
         ],
       },
     ],
   },
   {
     slug: "sophistai",
-    index: "02",
+    index: "01",
     title: "SophistAI",
+    category: "AI PRODUCT · FOUNDER",
+    year: "2025",
     strapline: "A static syllabus, rebuilt as an explorable knowledge map.",
     role: "Solo builder — product, frontend, AI integration, launch.",
     problem:
       "A syllabus is a list; learning is a graph. Students staring at a 40-page PDF can't see how topics connect, where to start, or what they're missing — so preparation becomes rote scrolling instead of structured exploration.",
     outcome:
-      "An AI-powered syllabus navigator that turns an uploaded syllabus into an interactive knowledge map with contextual articles and progress tracking. Winner at Diversion 2k25 (1st of 200+ teams); 500+ real users.",
+      "An AI-powered personal syllabus navigator that transforms academic syllabi into interactive knowledge maps and contextual learning experiences. Live at sophistai.app; winner at MLH Diversion 2K25.",
     stack: ["Next.js", "React", "AI APIs", "Interactive visualization"],
     accent: "clay",
     links: { demo: "https://sophistai.app/" },
+    image: "/projects/sophistai.jpg",
+    imageAlt: "SophistAI landing page — Your Personal Syllabus Navigator with the knowledge-map app preview",
     facts: [
-      { label: "Hackathon result", value: "1st / 200+" },
-      { label: "Real users", value: "500+" },
       { label: "Status", value: "Live" },
+      { label: "Built as", value: "Solo project" },
+      { label: "Recognition", value: "Diversion 2K25" },
     ],
     body: [
       {
@@ -257,57 +262,108 @@ export const PROJECTS: Project[] = [
   {
     slug: "edge-vehicle",
     index: "03",
-    title: "Autonomous Edge-AI Vehicle",
-    strapline: "Real-time detection and navigation on an ESP32-S3.",
-    role: "Embedded intern — model deployment, firmware, sensor fusion.",
+    title: "Autonomous Vehicle Prototype",
+    category: "EMBEDDED · COMPUTER VISION",
+    year: "2025",
+    strapline: "An embedded systems build on ESP32-S3 and YOLOv5n.",
+    role: "Embedded systems internship — vision model, firmware, sensor integration.",
     problem:
       "Cloud-dependent robots stall when connectivity drops and can't react at camera frame-rate over a network round-trip. The challenge: fit real object detection and navigation onto a microcontroller with kilobytes to spare.",
     outcome:
-      "A working autonomy rig: quantized YOLOv5n running on-device, fused with ultrasonic and encoder data for avoidance and localization. 3rd place, hardware track, Status Code 1.",
-    stack: ["ESP32-S3", "YOLOv5n", "Embedded C", "Sensor Fusion"],
+      "An autonomous vehicle prototype combining ESP32-S3 firmware, YOLOv5n computer vision and sensor integration. Third place, Hardware Track, Status Code 1.",
+    stack: ["ESP32-S3", "YOLOv5n", "Computer Vision", "Sensor Integration", "Embedded C"],
     accent: "skye",
     links: {},
     facts: [
-      { label: "Inference", value: "On-device" },
-      { label: "Model", value: "YOLOv5n int8" },
-      { label: "Result", value: "3rd, hardware" },
+      { label: "Hardware", value: "ESP32-S3" },
+      { label: "Model", value: "YOLOv5n" },
+      { label: "Result", value: "3rd, Hardware" },
     ],
     body: [
       {
         heading: "Context & constraints",
         paragraphs: [
-          "Built during an embedded-systems internship with IEEE CIS: weeks, not months, on real hardware where every kilobyte and milliamp is accounted for. The ESP32-S3 has just enough headroom for a quantized vision model — if nothing else wastes it.",
+          "Built during an embedded systems internship with IEEE Computational Intelligence Society, Kolkata. Real hardware, a short window, and a budget of kilobytes and milliamps — the ESP32-S3 has just enough headroom for a small vision model if nothing else wastes it.",
         ],
       },
       {
         heading: "Reasoning & design decisions",
         paragraphs: [
-          "Quantization was the whole game: YOLOv5n in int8 keeps detection usable while fitting memory. But a model alone isn't a vehicle — the firmware fuses vision output with ultrasonic range data and IR wheel-encoder odometry, so a missed detection doesn't mean a crash; the range sensor still vetoes forward motion.",
+          "The vehicle needed three things to agree with each other: what the camera sees, what the firmware decides, and what the sensors report. YOLOv5n handles detection on-device; sensor integration supplies the rest of the picture, so a missed detection does not immediately mean a collision.",
         ],
         bullets: [
-          "Defense in depth: vision plans, ranging vetoes — no single sensor can command a collision.",
-          "Fixed-point friendly math and preallocated buffers: no heap surprises mid-run.",
-          "Wireless link reserved for telemetry and tuning, never in the control loop.",
+          "YOLOv5n for computer-vision-based detection on the vehicle.",
+          "ESP32-S3 firmware as the single control loop.",
+          "Sensor integration between vision, motors and control.",
         ],
       },
       {
         heading: "Implementation notes",
         paragraphs: [
-          "Firmware in Embedded C tying camera inference, motor PWM, sensor interrupts, and radio into one deterministic loop. Tuning meant long sessions watching the rig misbehave: detection thresholds, avoidance hysteresis, and encoder calibration all interact, so I changed one variable at a time and logged everything.",
+          "Firmware in Embedded C ties camera inference, motor control and sensor reads into one deterministic loop. Most of the work was tuning: thresholds and timing interact, so I changed one variable at a time and logged everything.",
         ],
       },
       {
         heading: "Tradeoffs & what I'd improve",
         paragraphs: [
-          "Int8 quantization costs accuracy on small or occluded objects — acceptable for obstacle classes, risky for fine categories. Next iteration: temporal smoothing across frames to kill flicker detections, plus a proper power budget with sleep states between inference bursts.",
+          "A small model loses accuracy on occluded objects — fine for obstacle classes, risky for finer ones. Next iteration: temporal smoothing across frames to settle flickering detections, and a proper power budget with sleep states between inference bursts.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "manimate",
+    index: "04",
+    title: "Manimate",
+    category: "AI EDUCATION · AGENTIC PIPELINE",
+    year: "2026",
+    strapline: "Any topic in, a narrated Manim lesson out.",
+    role: "Solo builder — pipeline architecture, LLM orchestration, rendering.",
+    problem:
+      "Explanatory video lessons are expensive to make by hand, and off-the-shelf AI video tools produce slides with a voiceover — not actual animated explanations that follow the maths.",
+    outcome:
+      "An agentic AI education platform that plans a lesson, researches the topic, writes and executes Manim animation code, narrates it with TTS, stitches the footage, and quizzes the viewer — correcting itself from tracebacks instead of failing.",
+    stack: ["Next.js", "TypeScript", "Python", "Manim", "LLM APIs", "FFmpeg"],
+    accent: "skye",
+    links: { github: "https://github.com/Rupsha-Das/manimate" },
+    facts: [
+      { label: "Output", value: "Manim video" },
+      { label: "Voice", value: "Kokoro TTS" },
+      { label: "Correction", value: "Traceback-aware" },
+    ],
+    body: [
+      {
+        heading: "Context & constraints",
+        paragraphs: [
+          "Manimate started from a simple observation: the hard part of an educational video is not the writing, it is the animation. Manim gives mathematical precision but demands code; most learners have neither the time nor the toolchain. The goal was a pipeline that treats lesson creation as an agentic engineering problem, not a prompt-and-pray one.",
+        ],
+      },
+      {
+        heading: "Reasoning & design decisions",
+        paragraphs: [
+          "The pipeline is staged on purpose: lesson planning, web research, multi-provider LLM generation, code execution, traceback-aware self-correction, Manim rendering, Kokoro TTS narration, FFmpeg stitching, then AI-generated quizzes. Each stage has a narrow contract, so a failure is legible and retryable instead of collapsing the whole run.",
+          "Self-correction is the load-bearing idea. Generated animation code fails constantly on the first attempt; reading the traceback and regenerating — rather than restarting — is what makes the system feel reliable.",
+        ],
+        bullets: [
+          "Staged pipeline: plan → research → generate → execute → correct → render → narrate → stitch.",
+          "Multi-provider LLM generation so quality, cost and latency can be compared per stage.",
+          "Quizzes generated from the same lesson plan, so assessment tracks the content actually taught.",
+        ],
+      },
+      {
+        heading: "Tradeoffs & what I'd improve",
+        paragraphs: [
+          "Rendering is the bottleneck: Manim runs are slow and CPU-hungry, so a long lesson costs real compute. Next iteration would add a render queue with caching of unchanged scenes, tighter budgets on how much research each lesson may do, and a human review step before anything is published.",
         ],
       },
     ],
   },
   {
     slug: "veda-assessment",
-    index: "04",
+    index: "05",
     title: "Veda Assessment",
+    category: "PRODUCT · FRONTEND",
+    year: "2025",
     strapline: "Assessments designed for focus, not anxiety.",
     role: "Frontend builder — interaction design, assessment flow, responsive UI.",
     problem:
@@ -316,7 +372,8 @@ export const PROJECTS: Project[] = [
       "A calm, responsive assessment platform with a clear question flow, honest progress, and zero interface friction between the candidate and the content.",
     stack: ["React", "JavaScript", "Responsive UI"],
     accent: "ochre",
-    links: { demo: "https://veda-assessment.vercel.app/" },
+    links: { demo: "https://veda-assessment.vercel.app/", github: "https://github.com/Rupsha-Das/veda-assessment" },
+    // No published screenshot on file — renders as a typographic plate.
     facts: [
       { label: "Feel", value: "Calm" },
       { label: "Layout", value: "Responsive" },
@@ -344,6 +401,57 @@ export const PROJECTS: Project[] = [
         heading: "Tradeoffs & what I'd improve",
         paragraphs: [
           "It's a frontend without a backend story: real deployments need auth, anti-tamper timing, and result persistence. I'd add those behind the same calm UI, plus screen-reader announcements for question changes and a proper review-before-submit pass.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "animescape",
+    index: "06",
+    title: "AnimeScape",
+    category: "MUSIC EXPERIENCE · FULL-STACK",
+    year: "2025",
+    strapline: "An anime music player and radio experience with its own weather.",
+    role: "Full-stack builder — player engine, local catalog, APIs, atmospheric UI.",
+    problem:
+      "Anime music players are usually thin wrappers around a streaming link: no catalog of their own, no search, and no sense of place. The brief to myself was to build the whole experience — library, playback, and atmosphere — without depending on someone else's API keys.",
+    outcome:
+      "A complete player: play/pause, shuffle, repeat, seek, volume, searchable playlists over a local catalog, optional YouTube Data API search, JSON APIs for songs, playlists, wallpapers, quotes and listener counts, plus animated snow, rain and sakura effects.",
+    stack: ["JavaScript", "TypeScript", "Node.js", "Express.js", "CSS"],
+    accent: "moss",
+    links: {
+      demo: "https://anime-delta-ecru.vercel.app/",
+      github: "https://github.com/Rupsha-Das/Anime",
+    },
+    // No published screenshot on file — renders as a typographic plate.
+    facts: [
+      { label: "Catalog", value: "Local, keyless" },
+      { label: "Effects", value: "Snow · rain · sakura" },
+      { label: "APIs", value: "Songs · playlists · quotes" },
+    ],
+    body: [
+      {
+        heading: "Context & constraints",
+        paragraphs: [
+          "A personal build to answer a design question: how much of a music product is the catalogue, and how much is the feeling? Keeping the catalogue local meant no API keys, no rate limits, and a player that works the moment it loads — the tradeoff is curation responsibility, which suits a personal project.",
+        ],
+      },
+      {
+        heading: "Reasoning & design decisions",
+        paragraphs: [
+          "Playback state lives in one engine with a strict command surface — play, pause, shuffle, repeat, seek, volume — so the UI, keyboard shortcuts and playlist views all drive the same source of truth. Search and playlists read from JSON APIs served by Express, which keeps the front end dumb and the data swappable.",
+          "Atmosphere is treated as a first-class layer: snow, rain and sakura are independent of playback, so they can be switched without touching audio state, and reduced-motion users get the player without the weather.",
+        ],
+        bullets: [
+          "One playback engine, many views — no duplicated audio state.",
+          "Local catalog with optional YouTube search layered on top, not bolted in.",
+          "Ambient effects decoupled from playback and disabled under prefers-reduced-motion.",
+        ],
+      },
+      {
+        heading: "Tradeoffs & what I'd improve",
+        paragraphs: [
+          "A keyless catalogue means manual curation and no long-tail search. Next: a small ingestion script with metadata normalisation, offline caching for low-connectivity listeners, and per-playlist persistence so the library survives a refresh.",
         ],
       },
     ],
@@ -411,11 +519,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
 export type Proof = { value: string; label: string; note: string };
 
 export const PROOF: Proof[] = [
-  { value: "1st", label: "Diversion 2k25 — Winner", note: "1st of 200+ teams · SophistAI" },
-  { value: "3rd", label: "Status Code 1 — Hardware track", note: "Autonomy rig" },
-  { value: "500+", label: "SophistAI users", note: "Real people, real syllabi" },
-  { value: "2M+", label: "Content reach", note: "Building in public, PR & outreach" },
-  { value: "1,000+", label: "Connected devices", note: "IoT telemetry in production" },
+  { value: "WIN", label: "MLH Diversion 2K25", note: "Hackathon winner — SophistAI" },
+  { value: "3RD", label: "Status Code 1 — Hardware track", note: "Autonomous vehicle prototype" },
 ];
 
 /* ---------------- social proof ----------------
@@ -432,8 +537,8 @@ export const SOCIAL_PROOF_NOTE = {
 
 export const ABOUT = {
   intro: [
-    "I'm Rupsha — a full-stack developer who likes turning weird ideas into things people can actually use. My home turf is the web (React, Next.js, Node), but I've shipped AI-assisted products and even an autonomous edge-AI vehicle, because I learn fastest by building across the stack.",
-    "I graduated with a B.Tech in Computer Science & Engineering (University of Kalyani, 2022–2026), and spent my internship years doing real production work: IoT telemetry for 1,000+ medical devices at ZedBlox, and embedded vision with IEEE CIS.",
+    "I'm Rupsha — a software developer who likes taking an idea from first concept to a working product. Most of that happens on the web (React, Next.js, Node), but I've also built AI-assisted products and an autonomous vehicle prototype, because I learn fastest by building across the stack.",
+    "I'm completing a B.Tech in Computer Science & Engineering (University of Kalyani, batch 2022–2026), and my internship work has been hands-on: full-stack development at ZedBlox, and embedded systems with IEEE Computational Intelligence Society, Kolkata.",
   ],
   philosophy: [
     {
@@ -462,9 +567,9 @@ export const ABOUT = {
   ],
   facts: [
     { k: "Degree", v: "B.Tech, Computer Science & Engineering (2022–2026)" },
-    { k: "School", v: "University of Kalyani" },
-    { k: "Home bases", v: "Kolkata · Hyderabad · remote-friendly" },
-    { k: "Beyond code", v: "Content, community, outreach — 2M+ reach building in public" },
+    { k: "Institution", v: "University of Kalyani" },
+    { k: "Focus", v: "Artificial intelligence, full-stack engineering, digital products" },
+    { k: "Community", v: "Hack4Bengal" },
   ],
   rightNow: [
     "Hardening full-stack fundamentals: API design, Postgres-flavored data modeling, caching.",
@@ -500,3 +605,143 @@ export const PERSONAL_NOTE = {
   title: "A note, taped to the monitor",
   body: "Most of this site was built between midnight and 2am, fueled by chai and an unreasonable love for tiny details. If something delights you here, tell me — that's the whole point of a personal studio.",
 } as const;
+
+/* ==========================================================================
+   EDITORIAL IDENTITY — the single source of truth for the redesigned site.
+   Every hero line, marquee, annotation and stamp reads from here; nothing
+   below hardcodes personal details in a component.
+   ========================================================================== */
+
+export const IDENTITY = {
+  /** Displayed name (matches LinkedIn / GitHub / CV). */
+  name: "Rupsha Das",
+  first: "Rupsha",
+  /** Hero kicker, above the PORTFOLIO word. */
+  kicker: "AI ENGINEER / FULL-STACK DEVELOPER",
+  /** Hero annotation pointing at the illustrated portrait. */
+  annotation: "RUPSHA DAS",
+  /** Editorial statement lines used around the black section. */
+  statements: [
+    "BUILDING IDEAS INTO PRODUCTS.",
+    "CODE. CREATE. EXPERIMENT.",
+    "FROM CONCEPT TO EXECUTION.",
+  ],
+  /** Decorative marks under the hero wordmark. */
+  marks: ["✳", "✦", "✱"],
+  tagline: "I take ideas from first concept to a working product.",
+} as const;
+
+/** The signature black torn-paper marquee — four identities, verbatim. */
+export const BLACK_MARQUEE: string[] = [
+  "AI ENGINEER",
+  "FULL-STACK DEVELOPER",
+  "PRODUCT BUILDER",
+  "CREATIVE TECHNOLOGIST",
+];
+
+/** Personal information strip — words alternating with ✳ separators. */
+export const INFO_STRIP: string[] = [
+  "RUPSHA DAS",
+  "AI ENGINEER",
+  "FULL-STACK DEVELOPER",
+  "B.TECH CSE — UNIVERSITY OF KALYANI",
+  "SOPHISTAI",
+  "PRODUCT BUILDER",
+  "ALWAYS BUILDING",
+];
+
+/** Exactly what is on record — nothing else is displayed. */
+export const EDUCATION = {
+  degree: "B.Tech — Computer Science and Engineering",
+  school: "University of Kalyani",
+  batch: "2022 – 2026",
+} as const;
+
+export type SkillItem = { name: string; icon?: string };
+export type SkillCategory = { id: string; label: string; items: SkillItem[] };
+
+/**
+ * Skill badges for the introduction. `icon` maps to an SVG in
+ * /public/tech (simple-icons, MIT). Items without an icon render as
+ * text-only chips — nothing is invented to fill a gap.
+ */
+export const SKILL_CATEGORIES: SkillCategory[] = [
+  {
+    id: "programming",
+    label: "Programming",
+    items: [
+      { name: "C", icon: "c" },
+      { name: "C++", icon: "cplusplus" },
+      { name: "Python", icon: "python" },
+      { name: "Java", icon: "java" },
+      { name: "JavaScript", icon: "javascript" },
+      { name: "TypeScript", icon: "typescript" },
+    ],
+  },
+  {
+    id: "frontend",
+    label: "Frontend",
+    items: [
+      { name: "React.js", icon: "react" },
+      { name: "Next.js", icon: "nextdotjs" },
+      { name: "Tailwind CSS", icon: "tailwindcss" },
+      { name: "Redux Toolkit", icon: "redux" },
+    ],
+  },
+  {
+    id: "backend",
+    label: "Backend",
+    items: [
+      { name: "Node.js", icon: "nodedotjs" },
+      { name: "Express.js", icon: "express" },
+      { name: "Flask", icon: "flask" },
+      { name: "REST APIs" },
+    ],
+  },
+  {
+    id: "ai",
+    label: "AI / Machine Learning",
+    items: [
+      { name: "Machine Learning", icon: "tensorflow" },
+      { name: "NLP" },
+      { name: "TensorFlow.js", icon: "tensorflow" },
+      { name: "MediaPipe", icon: "mediapipe" },
+      { name: "Computer Vision", icon: "opencv" },
+      { name: "AI Integration" },
+    ],
+  },
+  {
+    id: "tools",
+    label: "Tools",
+    items: [
+      { name: "Git", icon: "git" },
+      { name: "GitHub", icon: "github" },
+      { name: "Figma", icon: "figma" },
+      { name: "VS Code", icon: "visualstudiocode" },
+      { name: "Docker", icon: "docker" },
+    ],
+  },
+];
+
+export type Achievement = { value: string; title: string; note: string };
+
+/**
+ * Only the three that are on record. Anything else would be invented,
+ * so nothing else is listed.
+ */
+export const ACHIEVEMENTS: Achievement[] = [
+  { value: "1ST", title: "MLH Diversion 2K25", note: "Hackathon winner — with SophistAI" },
+  { value: "3RD", title: "Status Code 1", note: "Third place — Hardware Track" },
+  { value: "H4B", title: "Hack4Bengal", note: "Community involvement" },
+];
+
+/** "Beyond the Code" interests. */
+export const INTERESTS: string[] = [
+  "Artificial intelligence",
+  "Product development",
+  "Creative technology",
+  "UI/UX design",
+  "Building startups",
+  "Experimenting with new technologies",
+  "Creating useful digital experiences",
+];

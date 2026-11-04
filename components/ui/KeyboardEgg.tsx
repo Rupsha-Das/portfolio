@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+/** Type "rupsha" anywhere on the page. Nobody has to know. */
 export default function KeyboardEgg() {
   const [show, setShow] = useState(false);
 
@@ -12,7 +13,7 @@ export default function KeyboardEgg() {
       buf = (buf + e.key.toLowerCase()).slice(-6);
       if (buf === "rupsha") {
         setShow(true);
-        setTimeout(() => setShow(false), 3200);
+        window.setTimeout(() => setShow(false), 3400);
         buf = "";
       }
     };
@@ -22,18 +23,22 @@ export default function KeyboardEgg() {
 
   return (
     <AnimatePresence>
-      {show && (
+      {show ? (
         <motion.div
-          initial={{ y: 80, opacity: 0, rotate: -3 }}
+          initial={{ y: 90, opacity: 0, rotate: -2 }}
           animate={{ y: 0, opacity: 1, rotate: 0 }}
-          exit={{ y: 40, opacity: 0 }}
-          className="fixed bottom-6 left-1/2 z-[95] -translate-x-1/2 rounded-2xl border border-lime/50 bg-void px-6 py-4 shadow-2xl"
+          exit={{ y: 50, opacity: 0 }}
+          className="fixed bottom-6 left-1/2 z-[95] max-w-[calc(100vw-2rem)] -translate-x-1/2 border-2 border-red bg-ink px-6 py-4 shadow-[8px_8px_0_var(--red)]"
           role="status"
         >
-          <p className="font-display font-bold text-lime">YOU TYPED MY NAME. WE&apos;RE BEST FRIENDS NOW.</p>
-          <p className="font-mono text-[11px] text-muted tracking-widest">hire me and we&apos;ll never speak of this cheat code again ↗</p>
+          <p className="display text-sm text-paper sm:text-base">
+            You typed my name. We&apos;re best friends now.
+          </p>
+          <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-grey">
+            Cheat code acknowledged ↗
+          </p>
         </motion.div>
-      )}
+      ) : null}
     </AnimatePresence>
   );
 }

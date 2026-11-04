@@ -193,8 +193,9 @@ function ArtworkCard({ work, onOpen }: { work: Artwork; onOpen: () => void }) {
 /**
  * compact → 3 tiles + link (sidebar / about-preview replacement for the
  * removed real photo). full → all pieces + lightbox (own section).
+ * showHeading={false} lets a section supply its own editorial heading.
  */
-export function ArtGallery({ compact = false }: { compact?: boolean }) {
+export function ArtGallery({ compact = false, showHeading = true }: { compact?: boolean; showHeading?: boolean }) {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const shown = compact ? ARTWORKS.slice(0, 3) : ARTWORKS;
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -300,17 +301,19 @@ export function ArtGallery({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <section aria-label="Artwork gallery" id="artwork" className="wrap scroll-mt-24 py-16 md:py-24">
-      <SectionHeading
-        index="06"
-        eyebrow="Sketchbook"
-        title={
-          <>
-            Doodles, studies & <em className="font-display italic">tiny worlds</em>.
-          </>
-        }
-        lede="Original bits I drew or generated for fun — watercolor moods, anime-inspired scenes, everyday objects. Everything here is mine to share."
-      />
+    <section aria-label="Artwork gallery" id="artwork" className="scroll-mt-24">
+      {showHeading ? (
+        <SectionHeading
+          index="06"
+          eyebrow="Sketchbook"
+          title={
+            <>
+              Doodles, studies & <em className="font-display italic">tiny worlds</em>.
+            </>
+          }
+          lede="Original bits I drew or generated for fun — watercolor moods, anime-inspired scenes, everyday objects. Everything here is mine to share."
+        />
+      ) : null}
       {grid}
       {box}
     </section>

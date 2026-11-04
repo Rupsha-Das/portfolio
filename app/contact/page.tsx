@@ -26,8 +26,8 @@ export default function ContactPage() {
           Say hello — <span className="scribble">I reply fast</span>.
         </h1>
         <p className="t-lede mt-4 max-w-2xl text-inksoft">
-          {PROFILE.availability}. Roles, freelance, collaborations, or just a good argument
-          about API design — all welcome.
+          Whether it&apos;s a role, a project, a collaboration, or just a good argument about
+          API design — all welcome.
         </p>
       </Reveal>
 

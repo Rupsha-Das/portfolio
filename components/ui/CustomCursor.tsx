@@ -3,18 +3,24 @@
 import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
+/**
+ * Editorial pointer: a small red dot that swells into a labelled badge
+ * over anything interactive (data-cursor="VIEW" etc.). Fine pointers
+ * only — touch devices keep the native cursor.
+ */
 export default function CustomCursor() {
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const sx = useSpring(x, { stiffness: 550, damping: 45, mass: 0.4 });
   const sy = useSpring(y, { stiffness: 550, damping: 45, mass: 0.4 });
   const [label, setLabel] = useState<string | null>(null);
-  const [variant, setVariant] = useState<"dot" | "badge" | "lens">("dot");
+  const [interactive, setInteractive] = useState(false);
   const [active, setActive] = useState(false);
   const [down, setDown] = useState(false);
 
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = requestAnimationFrame(() => setActive(true));
     document.documentElement.classList.add("custom-cursor-active");
 
@@ -26,12 +32,12 @@ export default function CustomCursor() {
         y.set(e.clientY);
         const t = (e.target as HTMLElement)?.closest?.("[data-cursor]") as HTMLElement | null;
         if (t) {
-          setLabel(t.dataset.cursor || null);
-          setVariant(t.dataset.cursorVariant === "lens" ? "lens" : "badge");
+          setLabel(t.dataset.cursor || "");
+          setInteractive(true);
         } else {
-          const interactive = (e.target as HTMLElement)?.closest?.("a,button,[role=button]");
+          const link = (e.target as HTMLElement)?.closest?.("a,button,[role=button]");
           setLabel(null);
-          setVariant(interactive ? "badge" : "dot");
+          setInteractive(Boolean(link));
         }
       });
     };
@@ -52,7 +58,7 @@ export default function CustomCursor() {
 
   if (!active) return null;
 
-  const isBadge = label || variant !== "dot";
+  const withLabel = Boolean(label);
 
   return (
     <motion.div
@@ -61,38 +67,35 @@ export default function CustomCursor() {
       style={{ x: sx, y: sy }}
     >
       <motion.div
-        className="flex items-center justify-center rounded-full font-mono font-bold"
+        className="flex items-center justify-center font-mono font-bold uppercase"
         animate={{
-          width: label ? 92 : isBadge ? 52 : 14,
-          height: label ? 92 : isBadge ? 52 : 14,
-          backgroundColor: label ? "#D7FF3F" : isBadge ? "rgba(215,255,63,0.16)" : "#D7FF3F",
+          width: withLabel ? 104 : interactive ? 40 : 12,
+          height: withLabel ? 104 : interactive ? 40 : 12,
+          backgroundColor: withLabel ? "#080808" : "#f32632",
           scale: down ? 0.82 : 1,
-          rotate: label ? 8 : 0,
+          rotate: withLabel ? -6 : 0,
+          borderRadius: withLabel ? 0 : 999,
         }}
         transition={{ type: "spring", stiffness: 400, damping: 28 }}
         style={{
           translateX: "-50%",
           translateY: "-50%",
-          border: isBadge && !label ? "1.5px solid #D7FF3F" : "none",
-          backdropFilter: isBadge ? "blur(2px)" : "none",
-          color: "#08090D",
+          border: interactive && !withLabel ? "2px solid #f32632" : "none",
+          color: "#f2f1ed",
         }}
       >
-        {!label && !isBadge && <span className="block h-full w-full rounded-full bg-lime" />}
-        {!label && isBadge && variant === "lens" && (
-          <span className="block h-2 w-2 rounded-full bg-lime" />
-        )}
-        {label && (
-          <span className="px-2 text-center text-[10px] leading-tight tracking-wide">{label}</span>
-        )}
-        {/* rotating ring for badge */}
-        {isBadge && !label && (
+        {label ? (
+          <span className="px-2 text-center text-[10px] leading-tight tracking-[0.14em]">
+            {label}
+          </span>
+        ) : null}
+        {interactive && !withLabel ? (
           <motion.span
-            className="absolute inset-[-6px] rounded-full border border-dashed border-lime/50"
+            className="absolute inset-[-7px] border border-dashed border-[#f32632]"
             animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
+            transition={{ repeat: Infinity, duration: 7, ease: "linear" }}
           />
-        )}
+        ) : null}
       </motion.div>
     </motion.div>
   );

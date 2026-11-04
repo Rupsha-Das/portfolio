@@ -40,36 +40,36 @@ const BLUE = "#6FA8C9";
 function Mouth({ id }: { id: MouthId }) {
   const outer =
     id === "frown"
-      ? "M154 216 C163 213 173 214 180 215 C187 214 197 213 206 216 C203 226 192 231 180 231 C168 231 157 226 154 216 Z"
+      ? "M165 216 C171 214 176 215 180 216 C184 215 189 214 195 216 C192 222 187 225 180 225 C173 225 168 222 165 216 Z"
       : id === "flat"
-        ? "M154 216 C163 213 173 214 180 215 C187 214 197 213 206 216 C203 225 192 230 180 230 C168 230 157 225 154 216 Z"
-        : "M153 215 C162 210 172 212 180 214 C188 212 198 210 207 215 C204 226 193 233 180 233 C167 233 156 226 153 215 Z";
+        ? "M165 216 C171 215 176 215 180 216 C184 215 189 215 195 216 C192 222 187 224 180 224 C173 224 168 222 165 216 Z"
+        : "M165 215 C171 213 176 214 180 215 C184 214 189 213 195 215 C192 222 187 226 180 226 C173 226 168 222 165 215 Z";
   return (
     <g>
       <path d={outer} fill={BERRY} stroke={BERRY_DARK} strokeWidth="2" strokeLinejoin="round" />
       {id === "calm" && (
-        <path d="M155 217 C166 221 194 221 205 217" fill="none" stroke={LIP_SEAM} strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M166 216 C173 219 187 219 194 216" fill="none" stroke={LIP_SEAM} strokeWidth="1.5" strokeLinecap="round" />
       )}
       {id === "smile" && (
-        <path d="M154 216 C164 224 196 224 206 216" fill="none" stroke={LIP_SEAM} strokeWidth="2" strokeLinecap="round" />
+        <path d="M166 216 C173 221 187 221 194 216" fill="none" stroke={LIP_SEAM} strokeWidth="1.5" strokeLinecap="round" />
       )}
       {id === "tilted" && (
-        <path d="M155 217 C166 221 194 220 205 214" fill="none" stroke={LIP_SEAM} strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M166 216 C174 219 187 218 194 215" fill="none" stroke={LIP_SEAM} strokeWidth="1.5" strokeLinecap="round" />
       )}
       {id === "openSmall" && (
         <g>
-          <ellipse cx="180" cy="224" rx="7" ry="9" fill="#6E2F38" stroke={LIP_SEAM} strokeWidth="2" />
-          <ellipse cx="180" cy="228" rx="4" ry="3.2" fill="#D99A9A" />
+        <ellipse cx="180" cy="220" rx="5" ry="6" fill="#6E2F38" stroke={LIP_SEAM} strokeWidth="1.5" />
+          <ellipse cx="180" cy="223" rx="3" ry="2" fill="#D99A9A" />
         </g>
       )}
       {id === "frown" && (
-        <path d="M156 218 C167 215 193 215 204 218" fill="none" stroke={LIP_SEAM} strokeWidth="2" strokeLinecap="round" />
+        <path d="M167 217 C174 215 186 215 193 217" fill="none" stroke={LIP_SEAM} strokeWidth="1.5" strokeLinecap="round" />
       )}
       {id === "flat" && (
-        <path d="M157 218 L203 217" fill="none" stroke={LIP_SEAM} strokeWidth="2" strokeLinecap="round" />
+        <path d="M168 217 L192 217" fill="none" stroke={LIP_SEAM} strokeWidth="1.5" strokeLinecap="round" />
       )}
       {id !== "openSmall" && (
-        <ellipse cx="180" cy="228" rx="9" ry="2.4" fill="#FFFFFF" opacity="0.3" />
+        <ellipse cx="180" cy="222" rx="5" ry="1.4" fill="#FFFFFF" opacity="0.22" />
       )}
     </g>
   );
@@ -77,16 +77,16 @@ function Mouth({ id }: { id: MouthId }) {
 
 function EyeWhite({ left }: { left: boolean }) {
   const d = left
-    ? "M134 156 C139 148 159 148 164 156 C159 163 139 163 134 156 Z"
-    : "M196 156 C201 148 221 148 226 156 C221 163 201 163 196 156 Z";
+    ? "M136 156 C141 150 157 150 162 156 C157 161 141 161 136 156 Z"
+    : "M198 156 C203 150 219 150 224 156 C219 161 203 161 198 156 Z";
   return <path d={d} fill="#FFFDF9" stroke={LINE} strokeWidth="2" />;
 }
 
 function EyeLiner({ left }: { left: boolean }) {
   const lash = left
-    ? "M133 155 C139 148 159 148 165 154"
-    : "M227 155 C221 148 201 148 195 154";
-  const wing = left ? "M165 154 L170 152" : "M195 154 L190 152";
+    ? "M135 155 C141 149 157 149 163 155"
+    : "M225 155 C219 149 203 149 197 155";
+  const wing = left ? "M163 155 L166 153" : "M197 155 L194 153";
   const lower = left
     ? "M143 162 C148 165 156 165 160 161"
     : "M217 162 C212 165 204 165 200 161";
@@ -126,7 +126,7 @@ export function LivingPortrait() {
   const [blink, setBlink] = useState(false);
 
   const wrapRef = useRef<HTMLSpanElement | null>(null);
-  const figRef = useRef<HTMLDivElement | null>(null);
+  const figRef = useRef<HTMLSpanElement | null>(null);
   const lastPokeAt = useRef(0);
   const gazeRaf = useRef(0);
   const darkIdx = useRef(-1);

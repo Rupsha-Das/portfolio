@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { NAV_LINKS, PROFILE } from "@/lib/content";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -23,7 +22,7 @@ export function SiteHeader() {
     // Move focus into the menu for keyboard/screen-reader users.
     panelRef.current?.querySelector("a")?.focus();
     return () => document.removeEventListener("keydown", onKey);
-  }, [open ]);
+  }, [open]);
 
   // Lock body scroll while the mobile menu is open.
   useEffect(() => {
@@ -31,50 +30,42 @@ export function SiteHeader() {
     return () => {
       document.body.style.overflow = "";
     };
-  }, [open ]);
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur-md">
-      <div className="wrap flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
+    <header className="site-header sticky top-0 z-50">
+      <div className="wrap flex h-14 items-center justify-between gap-4 md:h-16">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2.5"
+          className="flex min-h-11 items-center gap-3"
           aria-label="Rupsha Das — home"
         >
-          <span
-            aria-hidden
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-display text-lg font-bold text-paper"
-          >
-            R
-          </span>
-          <span className="leading-tight">
-            <span className="block font-display text-[1.05rem] font-bold tracking-tight">
-              Rupsha Das
+          <span aria-hidden className="logo-block">RD</span>
+          <span className="leading-none">
+            <span className="block font-display text-[1.02rem] tracking-tight">
+              RUPSHA DAS
             </span>
-            <span className="stamp block !text-[0.6rem]">Studio · Est. curiosity</span>
+            <span className="mono-meta mt-1 hidden sm:block">
+              PORTFOLIO — VOL. 2026
+            </span>
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href + l.label}
               href={l.href}
-              className="rounded-full px-4 py-2.5 text-[0.92rem] font-medium text-inksoft transition-colors hover:bg-wash hover:text-ink"
+              className="nav-link"
             >
               {l.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <span className="tag hidden !text-inksoft lg:inline-flex">
-            <span aria-hidden className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-            {PROFILE.availability}
-          </span>
-          <ThemeToggle />
-          <Link href="/contact" className="btn btn-solid hidden !min-h-11 !py-2 !text-sm md:inline-flex">
-            Say hello
+        <div className="flex items-center gap-3">
+          <Link href="/#contact" className="btn btn-solid hidden md:inline-flex">
+            LET&apos;S TALK
           </Link>
           <button
             ref={buttonRef}
@@ -83,58 +74,51 @@ export function SiteHeader() {
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-line md:hidden"
+            className="flex h-11 w-11 items-center justify-center border border-ink/25 lg:hidden"
           >
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu — full sheet */}
       {open ? (
         <div
           id="mobile-menu"
           ref={panelRef}
           data-menu-panel
-          className="border-t border-line bg-paper px-5 pb-8 pt-2 md:hidden"
+          className="sheet-black border-t border-paper/20 px-5 pb-10 pt-6 lg:hidden"
         >
           <nav aria-label="Mobile">
-            <ul className="divide-y divide-line">
+            <ul>
               {NAV_LINKS.map((l, i) => (
-                <li key={l.href + l.label}>
+                <li key={l.href + l.label} className="border-b border-paper/20">
                   <Link
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-[3.5rem] items-center gap-4 py-3 font-display text-2xl font-semibold tracking-tight"
+                    className="flex items-baseline gap-4 py-4 text-paper"
                   >
-                    <span className="index-num text-sm font-medium text-clay">
-                      0{i + 1}
+                    <span className="mono-meta text-red">
+                      {String(i + 1).padStart(2, "0")}
                     </span>
-                    {l.label}
+                    <span className="font-cond text-[2.6rem] uppercase leading-none">
+                      {l.label}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
           <Link
-            href="/contact"
+            href="/#contact"
             onClick={() => setOpen(false)}
-            className="btn btn-solid mt-5 w-full justify-center"
+            className="btn btn-solid mt-6 w-full justify-center"
           >
-            Say hello
+            LET&apos;S TALK
           </Link>
-          <p className="t-small mt-4 text-inksoft">{PROFILE.email}</p>
+          <p className="mono-meta mt-5 text-faint">{PROFILE.email}</p>
         </div>
       ) : null}
-
-      {/* No-JS fallback: plain link row (revealed by noscript styles) */}
-      <nav aria-label="Primary (no script)" className="no-js-nav wrap hidden gap-4 overflow-x-auto pb-3">
-        {NAV_LINKS.map((l) => (
-          <Link key={l.href + l.label} href={l.href} className="t-small font-medium underline underline-offset-4">
-            {l.label}
-          </Link>
-        ))}
-      </nav>
     </header>
   );
 }

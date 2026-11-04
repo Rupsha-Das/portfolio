@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, IBM_Plex_Mono } from "next/font/google";
+import { Archivo_Black, Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { PageLoader } from "@/components/ui/PageLoader";
+import CustomCursor from "@/components/ui/CustomCursor";
+import KeyboardEgg from "@/components/ui/KeyboardEgg";
 import {
   SITE_DESCRIPTION,
   SITE_LOCALE,
@@ -13,16 +16,23 @@ import {
   SITE_URL,
 } from "@/lib/site";
 
-const display = Fraunces({
-  variable: "--font-display",
+/* Four families, four jobs: display / headings / body / metadata. */
+const archivo = Archivo_Black({
+  variable: "--font-archivo",
+  weight: "400",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "900"],
-  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const grotesk = Space_Grotesk({
+  variable: "--font-grotesk",
+  weight: ["400", "500", "700"],
+  subsets: ["latin"],
   display: "swap",
 });
 
 const body = Inter({
-  variable: "--font-body",
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
@@ -43,12 +53,13 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: [
     "Rupsha Das",
+    "AI Engineer",
     "Full-Stack Developer",
     "Next.js",
     "React",
     "Node.js",
     "TypeScript",
-    "AI",
+    "Machine Learning",
     "Portfolio",
   ],
   authors: [{ name: "Rupsha Das", url: SITE_URL }],
@@ -78,7 +89,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Rupsha Das — Full-Stack Developer. Reliable software people enjoy using.",
+        alt: "Rupsha Das — AI Engineer and Full-Stack Developer. Editorial portfolio, 2026.",
       },
     ],
   },
@@ -99,32 +110,30 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#14110c" },
-    { media: "(prefers-color-scheme: light)", color: "#faf6ed" },
-  ],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f2f1ed" }],
   width: "device-width",
   initialScale: 1,
 };
 
-const THEME_INIT = `(function(){try{var s=localStorage.getItem("studio-theme");var t=s||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}document.documentElement.classList.remove("no-js");})();`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`no-js ${display.variable} ${body.variable} ${mono.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
-      </head>
+    <html
+      lang="en"
+      className={`no-js ${archivo.variable} ${grotesk.variable} ${body.variable} ${mono.variable}`}
+    >
       <body className="grain flex min-h-dvh flex-col bg-paper font-body text-ink antialiased">
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <PageLoader />
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}
         </main>
         <SiteFooter />
         <JsonLd />
+        <CustomCursor />
+        <KeyboardEgg />
         <noscript>
           <style>{`.reveal{opacity:1 !important;translate:none !important;}[data-menu-panel]{display:none !important;}.no-js-nav{display:flex !important;}`}</style>
           <p className="wrap t-small py-4 text-inksoft">
