@@ -449,9 +449,7 @@ a:hover .logo-block {
   }
 }
 
-/* ---------- hero ----------
-   The wordmark carries its own font-size so `.hero-face` (sized in em)
-   resolves against the display size, not the 16px root. */
+/* ---------- hero ---------- */
 .hero {
   position: relative;
   isolation: isolate;
@@ -557,27 +555,6 @@ a:hover .logo-block {
   }
 }
 
-/* illustrated portrait set into the letter slot */
-.hero-face {
-  position: relative;
-  flex: none;
-  width: 0.74em;
-  height: 0.74em;
-  overflow: hidden;
-  background: var(--paper);
-  transform: translateY(0.015em);
-}
-.hero-face img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 28%;
-  mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.18);
-  transform: scale(1.06);
-}
-
 /* hand-drawn arrow + name, pointing up at the face */
 .hero-note {
   display: flex;
@@ -667,6 +644,16 @@ a:hover .logo-block {
 }
 
 /* ---------- photo print (rotating) ---------- */
+.portrait-interactive {
+  display: block;
+  width: min(64vw, 15rem);
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform-style: preserve-3d;
+  touch-action: manipulation;
+}
 .hero-figure .photo-print,
 .print {
   position: relative;
@@ -678,15 +665,17 @@ a:hover .logo-block {
   transform-origin: 50% 62%;
 }
 .hero-figure .photo-print {
-  width: min(64vw, 15rem);
-  margin-inline: auto;
+  width: 100%;
+  margin: 0;
   animation: print-rock 8s ease-in-out infinite;
 }
 @media (min-width: 960px) {
-  .hero-figure .photo-print {
+  .portrait-interactive {
     width: clamp(13rem, 19vw, 19.5rem);
-    margin-inline: 0 0;
-    margin-left: auto;
+    margin-inline: auto 0;
+  }
+  .hero-figure .photo-print {
+    width: 100%;
   }
 }
 .hero-figure .photo-print img,
@@ -751,7 +740,51 @@ a:hover .logo-block {
   top: 100%;
 }
 
-/* ---------- red cutout portrait ---------- */
+/* ---------- interactive photo cutout ---------- */
+.portrait-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.portrait-callout {
+  position: absolute;
+  z-index: 2;
+  top: 15%;
+  width: clamp(9rem, 17vw, 14rem);
+  color: var(--paper);
+}
+.portrait-callout--left {
+  left: calc(50% - clamp(7.5rem, 23vw, 13.5rem) - clamp(9rem, 17vw, 14rem) - 1rem);
+}
+.portrait-callout--right {
+  right: calc(50% - clamp(7.5rem, 23vw, 13.5rem) - clamp(9rem, 17vw, 14rem) - 1rem);
+  text-align: right;
+}
+.portrait-callout-text {
+  min-height: 2.5em;
+  margin: 0;
+  color: var(--paper);
+  font-family: var(--font-grotesk);
+  font-size: clamp(0.85rem, 1.6vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.portrait-callout-arrow {
+  display: block;
+  width: 100%;
+  height: clamp(2.75rem, 6vw, 5rem);
+  margin-top: 0.25rem;
+  overflow: visible;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.portrait-callout--right .portrait-callout-arrow {
+  margin-left: auto;
+}
 .portrait-frag {
   position: relative;
   z-index: 10;
@@ -759,17 +792,63 @@ a:hover .logo-block {
   background: var(--ink);
   isolation: isolate;
   line-height: 0;
+  margin: 0;
 }
-.portrait-frag > img {
+.portrait-photo-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.portrait-photo-button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 5px;
+}
+.portrait-photo-button > img {
   display: block;
   width: 100%;
   height: auto;
-  /* The plate behind it is deep black, so screen makes the image's own
-     black ground vanish; the radial mask softens the frame edges so the
-     red outline fades out instead of being sliced. */
-  mix-blend-mode: screen;
-  -webkit-mask-image: radial-gradient(118% 106% at 50% 44%, #000 58%, rgba(0, 0, 0, 0) 95%);
-  mask-image: radial-gradient(118% 106% at 50% 44%, #000 58%, rgba(0, 0, 0, 0) 95%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 73%,
+    rgba(0, 0, 0, 0.82) 83%,
+    rgba(0, 0, 0, 0.38) 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 73%,
+    rgba(0, 0, 0, 0.82) 83%,
+    rgba(0, 0, 0, 0.38) 93%,
+    transparent 100%
+  );
+}
+@media (max-width: 640px) {
+  .portrait-stage {
+    padding-top: 4rem;
+  }
+  .portrait-callout {
+    top: 0;
+    width: 45%;
+  }
+  .portrait-callout--left {
+    left: 0.2rem;
+  }
+  .portrait-callout--right {
+    right: 0.2rem;
+  }
+  .portrait-callout-text {
+    min-height: 2.25em;
+    font-size: clamp(0.68rem, 3vw, 0.85rem);
+  }
+  .portrait-callout-arrow {
+    width: 60%;
+    height: 1.8rem;
+  }
 }
 
 /* ---------- editorial project spread ---------- */

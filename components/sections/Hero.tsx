@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { IDENTITY } from "@/lib/content";
 
 const EDITION = "2026";
@@ -16,6 +17,11 @@ const EDITION = "2026";
  */
 export function Hero() {
   const reduce = useReducedMotion();
+  const [portraitSpin, setPortraitSpin] = useState(0);
+  const rawTiltX = useMotionValue(0);
+  const rawTiltY = useMotionValue(0);
+  const tiltX = useSpring(rawTiltX, { stiffness: 170, damping: 22 });
+  const tiltY = useSpring(rawTiltY, { stiffness: 170, damping: 22 });
 
   const rise = (delay: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 34 },
@@ -44,22 +50,7 @@ export function Hero() {
             {/* wordmark + annotation */}
             <div className="hero-head">
               <div aria-hidden className="hero-word">
-                <motion.span {...rise(0.05)}>Portf</motion.span>
-                <motion.span
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8, rotate: -8 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  transition={{ duration: 0.95, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="hero-face"
-                >
-                  <img
-                    src="/art/hero-face.png"
-                    alt=""
-                    width={1280}
-                    height={1280}
-                    decoding="async"
-                  />
-                </motion.span>
-                <motion.span {...rise(0.14)}>lio</motion.span>
+                <motion.span {...rise(0.05)}>Portfolio</motion.span>
               </div>
 
               {/* arrow annotation pointing up at the illustrated face */}
@@ -90,15 +81,41 @@ export function Hero() {
               transition={{ duration: 1, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
               className="hero-figure"
             >
-              <div className="photo-print">
-                <img
-                  src="/photos/rupsha-standing.jpg"
-                  alt="Rupsha Das standing on a lit road at night, one hand raised to her hair"
-                  width={2252}
-                  height={4000}
-                  decoding="async"
-                />
-              </div>
+              <motion.button
+                type="button"
+                aria-label="Spin Rupsha's portrait"
+                data-cursor="VIBE"
+                className="portrait-interactive"
+                animate={{ rotate: portraitSpin }}
+                style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1000 }}
+                whileTap={reduce ? undefined : { scale: 0.97 }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                onPointerMove={(event) => {
+                  if (reduce || event.pointerType === "touch") return;
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+                  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+                  rawTiltY.set(x * 14);
+                  rawTiltX.set(y * -12);
+                }}
+                onPointerLeave={() => {
+                  rawTiltX.set(0);
+                  rawTiltY.set(0);
+                }}
+                onClick={() => {
+                  if (!reduce) setPortraitSpin((spin) => spin + 360);
+                }}
+              >
+                <div className="photo-print">
+                  <img
+                    src="/photos/rupsha-standing.jpg"
+                    alt="Rupsha Das standing on a lit road at night, one hand raised to her hair"
+                    width={2252}
+                    height={4000}
+                    decoding="async"
+                  />
+                </div>
+              </motion.button>
               <figcaption className="mono-meta mt-3 text-right">
                 Fig. 01 — {IDENTITY.name}
               </figcaption>

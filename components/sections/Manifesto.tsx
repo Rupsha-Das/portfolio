@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { BLACK_MARQUEE, IDENTITY } from "@/lib/content";
 import { Marquee } from "@/components/ui/Marquee";
 import { TornEdge } from "@/components/ui/TornEdge";
+import { PhotoPoke } from "@/components/studio/PhotoPoke";
 
 /** One marquee row: terms joined by red asterisks. */
 function Row({ reverse = false, stroke = false, duration }: { reverse?: boolean; stroke?: boolean; duration?: number }) {
@@ -24,7 +25,7 @@ function Row({ reverse = false, stroke = false, duration }: { reverse?: boolean;
 
 /**
  * The signature sheet: full-width black paper with torn edges, oversized
- * scrolling typography, and the red-outlined cutout punching up through
+ * scrolling typography, and a photo cutout punching up through
  * the rip into the graph paper above.
  */
 export function Manifesto() {
@@ -38,7 +39,7 @@ export function Manifesto() {
       <TornEdge side="top" seed={11} />
       <TornEdge side="bottom" seed={29} />
 
-      {/* red-outlined cutout, bridging the rip */}
+      {/* photo cutout and conversational callouts, bridging the rip */}
       <motion.div
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 60 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -46,17 +47,7 @@ export function Manifesto() {
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 mx-auto -mt-[clamp(8rem,18vw,13rem)] flex w-full justify-center"
       >
-        <figure className="portrait-frag">
-          <TornEdge side="top" seed={17} fill="#080808" />
-          <img
-            src="/art/portrait-on-black.png"
-            alt="Halftone portrait of Rupsha Das cut out with a bold red outline"
-            width={1280}
-            height={1280}
-            loading="lazy"
-            decoding="async"
-          />
-        </figure>
+        <PhotoPoke />
       </motion.div>
 
       {/* typography passing behind the cutout */}
