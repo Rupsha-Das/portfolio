@@ -63,7 +63,7 @@ export function Contact() {
 
         <motion.p {...rise(0.14)} className="mt-5 max-w-[52ch] text-paper/75">
           Open to interesting opportunities, ambitious projects, collaborations, and
-          conversations around technology. {PROFILE.availability}.
+          conversations around technology.
         </motion.p>
 
         {/* oversized link rows */}
