@@ -12,6 +12,7 @@ const WELCOME: PhotoDialogue = { id: 0, text: "Hi, I’m Rupsha!", side: "left" 
 /** Real-photo version of the portrait's existing tap-to-chat interaction. */
 export function PhotoPoke() {
   const [dialogue, setDialogue] = useState<PhotoDialogue>(WELCOME);
+  const [photoHidden, setPhotoHidden] = useState(false);
   const pokeCount = useRef(0);
   const lastPokeAt = useRef(0);
 
@@ -21,6 +22,12 @@ export function PhotoPoke() {
     return () => window.clearTimeout(timeout);
   }, [dialogue]);
 
+  useEffect(() => {
+    if (!photoHidden) return;
+    const timeout = window.setTimeout(() => setPhotoHidden(false), 3350);
+    return () => window.clearTimeout(timeout);
+  }, [photoHidden]);
+
   const poke = () => {
     const now = performance.now();
     if (lastPokeAt.current > 0 && now - lastPokeAt.current < POKE_THROTTLE_MS) return;
@@ -28,11 +35,13 @@ export function PhotoPoke() {
 
     const id = pokeCount.current + 1;
     pokeCount.current = id;
+    const vanishes = id % 20 === 0;
     setDialogue({
       id,
-      text: beatForPoke(id).message,
+      text: vanishes ? "Poof! I’ll be back in three seconds." : beatForPoke(id).message,
       side: id % 2 === 1 ? "right" : "left",
     });
+    if (vanishes) setPhotoHidden(true);
   };
 
   const side = dialogue.side;
@@ -70,17 +79,22 @@ export function PhotoPoke() {
         <button
           type="button"
           onClick={poke}
-          aria-label="Tap Rupsha’s photo to chat"
+          aria-label={photoHidden ? "Rupsha is taking a three-second break" : "Tap Rupsha’s photo to chat"}
+          disabled={photoHidden}
           data-cursor="SAY HI"
           className="portrait-photo-button"
         >
-          <img
+          <motion.img
             src="/art/portrait-on-black.png"
             alt="Rupsha Das smiling and holding a glass"
             width={1136}
             height={1384}
             loading="lazy"
             decoding="async"
+            animate={photoHidden
+              ? { opacity: 0, y: -8, scale: 0.96, filter: "blur(10px) brightness(0)" }
+              : { opacity: 1, y: 0, scale: 1, filter: "blur(0px) brightness(1)" }}
+            transition={{ duration: photoHidden ? 0.35 : 0.55, ease: [0.22, 1, 0.36, 1] }}
           />
         </button>
       </figure>
