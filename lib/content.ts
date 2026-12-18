@@ -616,8 +616,6 @@ export const IDENTITY = {
   /** Displayed name (matches LinkedIn / GitHub / CV). */
   name: "Rupsha Das",
   first: "Rupsha",
-  /** Hero kicker, above the PORTFOLIO word. */
-  kicker: "AI ENGINEER / FULL-STACK DEVELOPER",
   /** Hero annotation pointing at the illustrated portrait. */
   annotation: "RUPSHA DAS",
   /** Editorial statement lines used around the black section. */

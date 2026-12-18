@@ -457,8 +457,14 @@ a:hover .logo-block {
 .hero-inner {
   display: flex;
   flex-direction: column;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
   min-height: calc(100svh - 3.5rem);
-  padding-block: clamp(0.85rem, 1.8vw, 1.35rem) clamp(1.1rem, 2.6vw, 2rem);
+  padding: clamp(0.85rem, 1.8vw, 1.35rem) clamp(1.1rem, 4vw, 3rem)
+    clamp(1.1rem, 2.6vw, 2rem);
 }
 @media (min-width: 768px) {
   .hero-inner {
@@ -491,17 +497,28 @@ a:hover .logo-block {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 38vw);
   grid-template-areas:
-    "head"
-    "figure"
-    "under";
-  align-items: start;
+    "copy figure"
+    "copy under";
+  align-items: center;
+  column-gap: clamp(1rem, 4vw, 4rem);
+  align-content: center;
 }
-.hero-head {
-  grid-area: head;
-  position: relative;
+.hero-copy {
+  grid-area: copy;
+  align-self: end;
   min-width: 0;
+  max-width: 58rem;
+}
+.hero-bio {
+  max-width: 34rem;
+  margin: clamp(1rem, 2.2vw, 1.75rem) 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-grotesk);
+  font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 .hero-under {
   grid-area: under;
@@ -510,23 +527,25 @@ a:hover .logo-block {
 .hero-figure {
   grid-area: figure;
   margin: 0;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  perspective: 1100px;
 }
 
 @media (min-width: 960px) {
   .hero-grid {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 27%);
     grid-template-areas:
-      "head figure"
+      "copy figure"
       "under figure";
     align-items: stretch;
   }
   .hero-figure {
     align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    /* rises past the kicker rule — a controlled overlap, not an accident */
-    margin-top: clamp(-3.5rem, -4vw, -1.5rem);
+    margin-top: 0;
   }
 }
 
@@ -540,7 +559,7 @@ a:hover .logo-block {
   margin: 0;
   font-family: var(--font-archivo);
   font-weight: 400;
-  font-size: clamp(2.35rem, 15.2vw, 4.75rem);
+  font-size: clamp(2.2rem, 10.8vw, 4.75rem);
   line-height: 0.84;
   letter-spacing: -0.035em;
   text-transform: uppercase;
@@ -551,34 +570,8 @@ a:hover .logo-block {
 }
 @media (min-width: 960px) {
   .hero-word {
-    font-size: clamp(4.5rem, 12.1vw, 12.5rem);
+    font-size: clamp(4.5rem, 8.4vw, 9rem);
   }
-}
-
-/* hand-drawn arrow + name, pointing up at the face */
-.hero-note {
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(0.3rem, 1vw, 0.75rem);
-  margin-top: clamp(0.5rem, 1.6vw, 1.1rem);
-  margin-left: clamp(0rem, 46%, 34rem);
-  color: var(--ink);
-}
-.hero-note svg {
-  flex: none;
-  width: clamp(3rem, 6vw, 5.5rem);
-  height: auto;
-}
-.hero-note p {
-  margin: 0;
-  padding-bottom: 0.35em;
-  font-family: var(--font-grotesk);
-  font-weight: 700;
-  font-size: clamp(0.95rem, 2.1vw, 1.75rem);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  line-height: 1;
-  transform: rotate(-2.5deg);
 }
 
 /* marks + scroll cue */
@@ -643,18 +636,7 @@ a:hover .logo-block {
   }
 }
 
-/* ---------- photo print (rotating) ---------- */
-.portrait-interactive {
-  display: block;
-  width: min(64vw, 15rem);
-  margin-inline: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  transform-style: preserve-3d;
-  touch-action: manipulation;
-}
-.hero-figure .photo-print,
+/* ---------- transparent full-body hero cutout ---------- */
 .print {
   position: relative;
   display: block;
@@ -662,31 +644,14 @@ a:hover .logo-block {
   border: 2px solid var(--ink);
   padding: clamp(0.35rem, 0.8vw, 0.6rem);
   box-shadow: var(--hard-shadow);
-  transform-origin: 50% 62%;
 }
-.hero-figure .photo-print {
-  width: 100%;
-  margin: 0;
-  animation: print-rock 8s ease-in-out infinite;
-}
-@media (min-width: 960px) {
-  .portrait-interactive {
-    width: clamp(13rem, 19vw, 19.5rem);
-    margin-inline: auto 0;
-  }
-  .hero-figure .photo-print {
-    width: 100%;
-  }
-}
-.hero-figure .photo-print img,
 .print img {
   display: block;
   width: 100%;
   height: auto;
   border: 1px solid rgba(8, 8, 8, 0.35);
 }
-/* torn tape holding the print to the page */
-.hero-figure .photo-print::before,
+/* torn tape holding any remaining editorial print */
 .print::before {
   content: "";
   position: absolute;
@@ -699,19 +664,247 @@ a:hover .logo-block {
   background: rgba(243, 38, 50, 0.24);
   border: 1px solid rgba(243, 38, 50, 0.55);
 }
-@keyframes print-rock {
-  0%,
-  100% {
-    transform: rotate(-3.2deg);
+.hero-cutout-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-cutout-frame {
+  position: relative;
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+  aspect-ratio: 1.776;
+  max-height: min(40svh, 15rem);
+  transform-style: preserve-3d;
+}
+.hero-cutout {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter:
+    drop-shadow(0 0 0 var(--paper))
+    drop-shadow(0 0 2px var(--paper))
+    drop-shadow(0 0 4px var(--red));
+  animation: hero-cutout-flash 10s linear infinite;
+}
+.hero-caption {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+@keyframes hero-cutout-flash {
+  0%, 89%, 96%, 100% {
+    filter:
+      drop-shadow(0 0 0 var(--paper))
+      drop-shadow(0 0 2px var(--paper))
+      drop-shadow(0 0 4px var(--red));
   }
-  50% {
-    transform: rotate(3.2deg);
+  91%, 94% {
+    filter:
+      brightness(1.22)
+      saturate(1.12)
+      drop-shadow(0 0 1px var(--paper))
+      drop-shadow(0 0 4px var(--paper))
+      drop-shadow(0 0 10px var(--red));
+  }
+}
+@media (max-width: 767px) {
+  .hero-inner {
+    min-height: calc(100svh - 3.5rem);
+  }
+  .hero-word {
+    font-size: clamp(1.85rem, 8.8vw, 3.3rem);
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "figure"
+      "under";
+    align-items: start;
+    row-gap: 1rem;
+  }
+  .hero-copy {
+    align-self: start;
+  }
+  .hero-bio {
+    max-width: 22rem;
+    margin-right: 0.75rem;
+    font-size: clamp(0.9rem, 3.7vw, 1.05rem);
+    line-height: 1.48;
+  }
+  .hero-cutout-frame {
+    width: min(100%, 18rem);
+    height: auto;
+    max-height: min(38svh, 12rem);
+    aspect-ratio: 1.776;
+  }
+  .hero-figure {
+    justify-self: center;
+    align-self: center;
+  }
+  .hero-caption {
+    max-width: 8rem;
+    font-size: 0.55rem;
+  }
+  .hero-under {
+    margin-top: 0.75rem;
+  }
+}
+@media (max-width: 380px) {
+  .hero-word {
+    font-size: clamp(1.75rem, 8.6vw, 2.05rem);
+  }
+  .hero-bio {
+    font-size: 0.88rem;
+  }
+  .hero-cutout-frame {
+    width: min(100%, 16rem);
+    max-height: min(34svh, 10rem);
+  }
+}
+
+/* ---------- balanced, interactive introduction ---------- */
+.intro-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 5vw, 4rem);
+}
+.intro-profile,
+.intro-skills,
+.intro-experience {
+  min-width: 0;
+}
+.intro-metadata {
+  margin-bottom: 0;
+}
+.intro-meta-row {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 0.7fr) minmax(0, 1.3fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding-block: 0.65rem;
+}
+.intro-meta-row dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-mono2);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  line-height: 1.55;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.intro-skill-list {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line-strong);
+}
+.intro-skill-group {
+  border-bottom: 1px solid var(--line-strong);
+}
+.intro-skill-group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding-block: 0.75rem;
+  color: var(--red);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono2);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.intro-skill-group summary::-webkit-details-marker {
+  display: none;
+}
+.intro-skill-group summary::after {
+  content: "+";
+  order: 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.intro-skill-group[open] summary::after {
+  content: "−";
+  transform: rotate(180deg);
+  background: var(--ink);
+  color: var(--paper);
+}
+.intro-skill-group summary:hover::after {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.intro-skill-group summary:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.intro-skill-count {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+}
+.intro-experience-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.intro-experience-card {
+  height: 100%;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.intro-experience-card:hover {
+  transform: translate(-2px, -3px);
+  border-color: var(--red);
+  box-shadow: 7px 8px 0 var(--red);
+}
+@media (min-width: 640px) {
+  .intro-experience-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .intro-layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .intro-profile {
+    grid-column: span 5;
+  }
+  .intro-skills {
+    grid-column: span 7;
+  }
+  .intro-experience {
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-figure .photo-print {
+  .hero-cutout {
     animation: none;
-    transform: rotate(-2.5deg);
+  }
+  .hero-cutout-frame {
+    perspective: none;
   }
   .hero-scroll .cue {
     animation: none;
@@ -829,25 +1022,32 @@ a:hover .logo-block {
 }
 @media (max-width: 640px) {
   .portrait-stage {
-    padding-top: 4rem;
+    /* Keep a dedicated line above the photo so the chat never sits behind
+       the portrait at phone widths. */
+    padding-top: 5.5rem;
   }
   .portrait-callout {
     top: 0;
-    width: 45%;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    text-align: center;
   }
   .portrait-callout--left {
-    left: 0.2rem;
+    left: 0.75rem;
   }
   .portrait-callout--right {
-    right: 0.2rem;
+    right: 0.75rem;
+    text-align: center;
   }
   .portrait-callout-text {
-    min-height: 2.25em;
-    font-size: clamp(0.68rem, 3vw, 0.85rem);
+    min-height: 0;
+    font-size: clamp(0.88rem, 3.6vw, 1rem);
+    line-height: 1.3;
+    text-wrap: pretty;
   }
   .portrait-callout-arrow {
-    width: 60%;
-    height: 1.8rem;
+    display: none;
   }
 }
 
