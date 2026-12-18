@@ -1,53 +1,63 @@
 "use client";
 
-import { useEffect } from "react";
-import { Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Moon, Sparkles, Sun } from "lucide-react";
 import { THEME_QUIP_EVENT, type ThemeQuipDetail } from "@/components/studio/portrait-config";
 
+export type ThemeId = "light" | "dark" | "anime";
+
+const ORDER: ThemeId[] = ["light", "dark", "anime"];
+
+const LABELS: Record<ThemeId, string> = {
+  light: "Editorial",
+  dark: "Dark",
+  anime: "Anime",
+};
+
+const ICONS: Record<ThemeId, typeof Sun> = {
+  light: Sun,
+  dark: Moon,
+  anime: Sparkles,
+};
+
+function themeFromDataset(): ThemeId {
+  const t = document.documentElement.dataset.theme;
+  return t === "dark" || t === "anime" ? t : "light";
+}
+
 /**
- * ThemeToggle — changes the theme only and stays visually clean.
+ * ThemeToggle — cycles Editorial → Dark → Anime and stays visually clean.
  * Character dialogue lives exclusively in the portrait bubble:
  * this component dispatches a lightweight theme signal and renders
  * no message UI of its own.
  */
 export function ThemeToggle() {
+  const [theme, setTheme] = useState<ThemeId>("light");
+
   useEffect(() => {
-    // Keep the toggle icon in sync if theme changes elsewhere.
-    const sync = () => {
-      const t = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-      document.querySelectorAll("[data-theme-toggle]").forEach((el) => {
-        el.setAttribute("aria-pressed", String(t === "dark"));
-        el.setAttribute(
-          "aria-label",
-          t === "dark" ? "Switch to light mode" : "Switch to dark mode"
-        );
-        const sun = el.querySelector("[data-icon-sun]");
-        const moon = el.querySelector("[data-icon-moon]");
-        if (sun && moon) {
-          (sun as HTMLElement).hidden = t !== "dark";
-          (moon as HTMLElement).hidden = t === "dark";
-        }
-      });
-    };
+    const sync = () => setTheme(themeFromDataset());
     sync();
     const obs = new MutationObserver(sync);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => obs.disconnect();
   }, []);
 
+  const next: ThemeId = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+  const Icon = ICONS[theme];
+
   const toggle = () => {
-    const next =
-      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    const current = themeFromDataset();
+    const upcoming = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
+    document.documentElement.dataset.theme = upcoming;
     try {
-      localStorage.setItem("studio-theme", next);
+      localStorage.setItem("studio-theme", upcoming);
     } catch {
       /* private mode — theme just won't persist */
     }
 
     // Notify the portrait so it can speak once, in its own bubble.
     window.dispatchEvent(
-      new CustomEvent<ThemeQuipDetail>(THEME_QUIP_EVENT, { detail: { theme: next } })
+      new CustomEvent<ThemeQuipDetail>(THEME_QUIP_EVENT, { detail: { theme: upcoming } })
     );
   };
 
@@ -55,17 +65,13 @@ export function ThemeToggle() {
     <button
       type="button"
       data-theme-toggle
-      aria-pressed="false"
-      aria-label="Switch to dark mode"
+      aria-label={`Theme: ${LABELS[theme]}. Switch to ${LABELS[next]} theme`}
+      title={`Theme: ${LABELS[theme]} — switch to ${LABELS[next]}`}
       onClick={toggle}
-      className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition-colors hover:border-ink hover:bg-wash"
+      className="theme-toggle mono-meta flex h-11 items-center gap-2 border-2 border-ink bg-card px-3 text-ink transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--red)]"
     >
-      <span data-icon-sun hidden className="theme-icon">
-        <Sun size={18} aria-hidden />
-      </span>
-      <span data-icon-moon className="theme-icon">
-        <Moon size={18} aria-hidden />
-      </span>
+      <Icon size={17} aria-hidden />
+      <span aria-hidden>{LABELS[theme]}</span>
     </button>
   );
 }

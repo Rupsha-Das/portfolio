@@ -50,8 +50,9 @@ export function Manifesto() {
         <PhotoPoke />
       </motion.div>
 
-      {/* typography passing behind the cutout */}
-      <div className="relative z-[1] -mt-[clamp(2.5rem,7vw,5rem)] space-y-[0.1em]">
+      {/* typography sits ABOVE the cutout so every letter stays fully
+          visible — pointer-events none keeps photo pokes clickable */}
+      <div className="pointer-events-none relative z-20 -mt-[clamp(1.25rem,3.5vw,2.5rem)] space-y-[0.1em]">
         <div className="display text-[clamp(2.6rem,8.5vw,7rem)] text-paper">
           <Row duration={52} />
         </div>

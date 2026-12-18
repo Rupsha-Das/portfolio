@@ -48,6 +48,70 @@
   color-scheme: light;
 }
 
+/* Dark edition — same editorial system, ink and paper swapped. */
+[data-theme="dark"] {
+  --paper: #131315;
+  --paper-2: #1c1c1f;
+  --card: #202024;
+  --ink: #f2f1ed;
+  --charcoal: #e6e4df;
+  --red: #ff4d57;
+  --grey: #8f8f96;
+  --ink-soft: #c9c7c2;
+  --line: rgba(242, 241, 237, 0.18);
+  --line-strong: rgba(242, 241, 237, 0.62);
+  --wash: rgba(242, 241, 237, 0.08);
+  --hard-shadow: 6px 6px 0 #000000;
+  --grain-opacity: 0.07;
+  color-scheme: dark;
+}
+[data-theme="dark"] body {
+  background-image:
+    linear-gradient(to right, rgba(242, 241, 237, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 241, 237, 0.05) 1px, transparent 1px),
+    linear-gradient(to right, rgba(242, 241, 237, 0.026) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 241, 237, 0.026) 1px, transparent 1px);
+}
+
+/* Anime edition — manga screentone ground, indigo ink, hot-pink signal,
+   sticker rounding and hard pink shadows. Token swap re-skins the whole
+   site because every component reads these variables. */
+[data-theme="anime"] {
+  --paper: #fff2f8;
+  --paper-2: #ffe3f1;
+  --card: #ffffff;
+  --ink: #2a1259;
+  --charcoal: #3b2073;
+  --red: #ff2e88;
+  --grey: #a78bca;
+  --ink-soft: #5d4990;
+  --line: rgba(42, 18, 89, 0.18);
+  --line-strong: rgba(42, 18, 89, 0.6);
+  --wash: rgba(255, 46, 136, 0.08);
+  --hard-shadow: 7px 7px 0 var(--red);
+  --grain-opacity: 0.04;
+  color-scheme: light;
+}
+[data-theme="anime"] body {
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cpath d='M40 16l3.5 10L54 29.5l-10.5 3.5L40 43l-3.5-10L26 29.5l10.5-3.5z' fill='%23ff2e88' fill-opacity='.38'/%3E%3Cpath d='M176 84l2.8 8.2L187 95l-8.2 2.8L176 106l-2.8-8.2L165 95l8.2-2.8z' fill='%2300a8cc' fill-opacity='.32'/%3E%3Cpath d='M96 176l2.4 7 7 2.4-7 2.4-2.4 7-2.4-7-7-2.4 7-2.4z' fill='%23ffb703' fill-opacity='.42'/%3E%3Ccircle cx='205' cy='205' r='3' fill='%23ff2e88' fill-opacity='.32'/%3E%3Ccircle cx='24' cy='140' r='2.5' fill='%2300a8cc' fill-opacity='.32'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(255, 46, 136, 0.16) 1.5px, transparent 1.7px),
+    radial-gradient(rgba(0, 168, 204, 0.14) 1.5px, transparent 1.7px),
+    linear-gradient(180deg, #fff2f8 0%, #ffedf6 32%, #f3e8ff 66%, #e0f2fe 100%);
+  background-size:
+    240px 240px,
+    22px 22px,
+    22px 22px,
+    100% 100%;
+  background-position:
+    0 0,
+    0 0,
+    11px 11px,
+    0 0;
+  background-attachment: scroll, scroll, scroll, scroll;
+}
+
 /* ---------- base ---------- */
 *,
 *::before,
@@ -1515,6 +1579,102 @@ img[width][height] {
   .custom-cursor-active button {
     cursor: auto;
   }
+}
+
+/* ---------- theme editions: dark + anime component overrides ---------- */
+[data-theme="dark"] .scribble {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 20 3, 40 10, 60 6 S 100 4, 118 7' fill='none' stroke='%23ff4d57' stroke-width='3' stroke-linecap='round' opacity='0.9'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .loader {
+  background-image:
+    linear-gradient(to right, rgba(242, 241, 237, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 241, 237, 0.05) 1px, transparent 1px);
+}
+
+[data-theme="anime"] .scribble {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 20 3, 40 10, 60 6 S 100 4, 118 7' fill='none' stroke='%23ff2e88' stroke-width='3' stroke-linecap='round' opacity='0.9'/%3E%3C/svg%3E");
+}
+/* Manga speed-lines bursting from behind the hero portrait. */
+[data-theme="anime"] .hero {
+  background-image: repeating-conic-gradient(
+    from -90deg at 82% 38%,
+    rgba(255, 46, 136, 0.07) 0deg 3deg,
+    transparent 3deg 8deg
+  );
+}
+[data-theme="anime"] .hero-word {
+  text-shadow: 0.05em 0.05em 0 rgba(0, 168, 204, 0.55);
+}
+[data-theme="anime"] .t-h1 {
+  text-shadow: 0.04em 0.04em 0 rgba(255, 46, 136, 0.35);
+}
+/* Night-sky sheets: deep indigo-violet wash with starfield screentone. */
+[data-theme="anime"] .sheet-black {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.17) 1px, transparent 1.4px),
+    linear-gradient(135deg, #241048 0%, #3b1470 58%, #701a4d 100%);
+  background-size:
+    18px 18px,
+    100% 100%;
+}
+[data-theme="anime"] .loader {
+  background-image:
+    radial-gradient(rgba(255, 46, 136, 0.18) 1.5px, transparent 1.7px),
+    radial-gradient(rgba(0, 168, 204, 0.15) 1.5px, transparent 1.7px);
+  background-size:
+    22px 22px,
+    22px 22px;
+  background-position:
+    0 0,
+    11px 11px;
+}
+/* Sticker rounding — editorial corners off, anime stickers on. */
+[data-theme="anime"] .card,
+[data-theme="anime"] .print,
+[data-theme="anime"] .work-figure,
+[data-theme="anime"] .work-plate,
+[data-theme="anime"] .art-tile,
+[data-theme="anime"] .intro-experience-card,
+[data-theme="anime"] .art-lightbox-fig,
+[data-theme="anime"] .hero-greeting,
+[data-theme="anime"] .logo-block {
+  border-radius: 18px;
+}
+[data-theme="anime"] .btn,
+[data-theme="anime"] .tag {
+  border-radius: 999px;
+}
+[data-theme="anime"] .field {
+  border-radius: 14px;
+}
+[data-theme="anime"] .loader-bar {
+  border-radius: 999px;
+}
+/* Full-colour artwork in anime mode — no grayscale mourning. */
+[data-theme="anime"] .work-figure img {
+  filter: saturate(1.18) contrast(1.02);
+}
+[data-theme="anime"] .art-tile svg {
+  filter: saturate(1.12) contrast(1.02);
+}
+[data-theme="anime"] img.grayscale {
+  filter: saturate(1.15) contrast(1.02);
+}
+[data-theme="anime"] ::-webkit-scrollbar {
+  width: 12px;
+}
+[data-theme="anime"] ::-webkit-scrollbar-track {
+  background: var(--paper-2);
+}
+[data-theme="anime"] ::-webkit-scrollbar-thumb {
+  background: var(--red);
+  border: 3px solid var(--paper-2);
+  border-radius: 999px;
+}
+[data-theme="anime"] .theme-toggle {
+  background: linear-gradient(90deg, #ff2e88, #ffb703);
+  border-color: var(--ink);
+  color: #2a1259;
 }
 
 @media (prefers-reduced-motion: reduce) {

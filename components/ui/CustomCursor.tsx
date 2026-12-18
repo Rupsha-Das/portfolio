@@ -8,7 +8,17 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
  * over anything interactive (data-cursor="VIEW" etc.). Fine pointers
  * only — touch devices keep the native cursor.
  */
+const CURSOR_PALETTES = {
+  light: { accent: "#f32632", solid: "#080808", text: "#f2f1ed" },
+  dark: { accent: "#ff4d57", solid: "#f2f1ed", text: "#131315" },
+  anime: { accent: "#ff2e88", solid: "#2a1259", text: "#fff2f8" },
+} as const;
+
+type CursorTheme = keyof typeof CURSOR_PALETTES;
+
 export default function CustomCursor() {
+  const [theme, setTheme] = useState<CursorTheme>("light");
+  const palette = CURSOR_PALETTES[theme];
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const sx = useSpring(x, { stiffness: 550, damping: 45, mass: 0.4 });
@@ -17,6 +27,17 @@ export default function CustomCursor() {
   const [interactive, setInteractive] = useState(false);
   const [active, setActive] = useState(false);
   const [down, setDown] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      const t = document.documentElement.dataset.theme;
+      setTheme(t === "dark" || t === "anime" ? t : "light");
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
@@ -71,7 +92,7 @@ export default function CustomCursor() {
         animate={{
           width: withLabel ? 104 : interactive ? 40 : 12,
           height: withLabel ? 104 : interactive ? 40 : 12,
-          backgroundColor: withLabel ? "#080808" : "#f32632",
+          backgroundColor: withLabel ? palette.solid : palette.accent,
           scale: down ? 0.82 : 1,
           rotate: withLabel ? -6 : 0,
           borderRadius: withLabel ? 0 : 999,
@@ -80,8 +101,8 @@ export default function CustomCursor() {
         style={{
           translateX: "-50%",
           translateY: "-50%",
-          border: interactive && !withLabel ? "2px solid #f32632" : "none",
-          color: "#f2f1ed",
+          border: interactive && !withLabel ? `2px solid ${palette.accent}` : "none",
+          color: palette.text,
         }}
       >
         {label ? (
@@ -91,7 +112,8 @@ export default function CustomCursor() {
         ) : null}
         {interactive && !withLabel ? (
           <motion.span
-            className="absolute inset-[-7px] border border-dashed border-[#f32632]"
+            className="absolute inset-[-7px] border border-dashed"
+            style={{ borderColor: palette.accent }}
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 7, ease: "linear" }}
           />

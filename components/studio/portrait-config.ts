@@ -202,6 +202,14 @@ export const THEME_QUIPS_DARK: PokeBeat[] = [
   { expression: "curious", message: "I can still see you, you know." },
 ];
 
+export const THEME_QUIPS_ANIME: PokeBeat[] = [
+  { expression: "surprised", message: "Sugoi — we're in an anime now!" },
+  { expression: "happy", message: "Main character energy unlocked." },
+  { expression: "curious", message: "Sparkles everywhere. Noted." },
+  { expression: "happy", message: "This episode just got a colour upgrade." },
+  { expression: "surprised", message: "Chibi me would approve of this." },
+];
+
 export const THEME_QUIPS_LIGHT: PokeBeat[] = [
   { expression: "surprised", message: "The sun has entered the chat." },
   { expression: "curious", message: "Oh, we're bright again." },
@@ -214,7 +222,7 @@ export const THEME_QUIPS_LIGHT: PokeBeat[] = [
 export const THEME_QUIP_EVENT = "studio:theme-quip";
 
 /** Lightweight theme signal — the portrait owns quip selection + dialogue. */
-export type ThemeQuipDetail = { theme: "dark" | "light" };
+export type ThemeQuipDetail = { theme: "dark" | "light" | "anime" };
 
 /**
  * Compact variants for very narrow screens (<380px) so long lines stay
@@ -226,6 +234,8 @@ export const SHORT_DIALOGUE: Record<string, string> = {
   "Good morning, apparently.": "Morning, apparently.",
   "Oh, we're bright again.": "Bright again.",
   "I can still see you, you know.": "I still see you.",
+  "Sugoi — we're in an anime now!": "Anime mode!",
+  "This episode just got a colour upgrade.": "Colour upgrade!",
   "wait… are you in love with me?": "In love with me?",
   "or are you trying to flirt with me?": "Flirting?",
   "I'm trying to work here": "I'm working.",

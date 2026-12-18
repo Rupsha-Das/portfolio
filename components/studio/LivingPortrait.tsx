@@ -8,6 +8,7 @@ import {
   NOTICE_BEAT,
   POKE_THROTTLE_MS,
   SHORT_DIALOGUE,
+  THEME_QUIPS_ANIME,
   THEME_QUIPS_DARK,
   THEME_QUIPS_LIGHT,
   THEME_QUIP_EVENT,
@@ -131,6 +132,7 @@ export function LivingPortrait() {
   const gazeRaf = useRef(0);
   const darkIdx = useRef(-1);
   const lightIdx = useRef(-1);
+  const animeIdx = useRef(-1);
   const lastThemeAt = useRef(0);
   // Monotonic id for the single dialogue slot — each new message gets the
   // next id, so React replaces (never stacks) the bubble.
@@ -235,13 +237,19 @@ export function LivingPortrait() {
   useEffect(() => {
     const onTheme = (e: Event) => {
       const detail = (e as CustomEvent<ThemeQuipDetail>).detail;
-      if (!detail || (detail.theme !== "dark" && detail.theme !== "light")) return;
+      if (!detail || (detail.theme !== "dark" && detail.theme !== "light" && detail.theme !== "anime")) return;
       // Guard against duplicate dispatches (bubbling / Strict Mode).
       const now = performance.now();
       if (now - lastThemeAt.current < 150) return;
       lastThemeAt.current = now;
-      const pool = detail.theme === "dark" ? THEME_QUIPS_DARK : THEME_QUIPS_LIGHT;
-      const idxRef = detail.theme === "dark" ? darkIdx : lightIdx;
+      const pool =
+        detail.theme === "dark"
+          ? THEME_QUIPS_DARK
+          : detail.theme === "anime"
+            ? THEME_QUIPS_ANIME
+            : THEME_QUIPS_LIGHT;
+      const idxRef =
+        detail.theme === "dark" ? darkIdx : detail.theme === "anime" ? animeIdx : lightIdx;
       idxRef.current = (idxRef.current + 1) % pool.length;
       const beat = pool[idxRef.current] ?? pool[0];
       if (!beat) return;

@@ -81,7 +81,7 @@ export function PhotoPoke() {
       </aside>
 
       <figure className="portrait-frag">
-        <TornEdge side="top" seed={17} fill="#080808" />
+        <TornEdge side="top" seed={17} />
         <button
           type="button"
           onClick={poke}

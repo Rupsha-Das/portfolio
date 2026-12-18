@@ -65,13 +65,14 @@ function buildPath(seed: number, side: "top" | "bottom"): string {
   return pts.join(" ");
 }
 
-export function TornEdge({ side, fill = "#080808", seed = 7, className = "" }: TornEdgeProps) {
+export function TornEdge({ side, fill, seed = 7, className = "" }: TornEdgeProps) {
   const d = buildPath(seed, side);
 
   return (
     <div className={`torn ${side === "top" ? "torn-top" : "torn-bottom"} ${className}`} aria-hidden>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="presentation">
-        <path d={d} fill={fill} />
+        {/* var(--ink) so the rip follows the active theme (incl. anime indigo). */}
+        <path d={d} style={{ fill: fill ?? "var(--ink)" }} />
       </svg>
     </div>
   );

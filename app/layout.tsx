@@ -110,7 +110,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f2f1ed" }],
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f1ed" },
+    { media: "(prefers-color-scheme: dark)", color: "#131315" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -119,8 +122,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`no-js ${archivo.variable} ${grotesk.variable} ${body.variable} ${mono.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("studio-theme");if(t==="dark"||t==="anime"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
+          }}
+        />
+      </head>
       <body className="grain flex min-h-dvh flex-col bg-paper font-body text-ink antialiased">
         <a href="#main" className="skip-link">
           Skip to content
