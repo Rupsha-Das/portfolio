@@ -130,6 +130,69 @@ export function beatForPoke(pokeCount: number): PokeBeat {
   return LATE_MOODS[(pokeCount - POKE_SCRIPT.length - 1) % LATE_MOODS.length];
 }
 
+/**
+ * Photo vanish — every 5th poke the photo poofs away and an emoji stand-in
+ * says BOO! in her place for a few seconds, then she pops back. The stand-in
+ * rotates per vanish: ghost → cat → dog → person. Pure data, like the rest
+ * of this module; `Hero.tsx` / `PhotoPoke.tsx` own the timers and rendering.
+ */
+export const VANISH_EVERY_N_POKES = 5;
+
+/** Ms the photo stays vanished (with the BOO! stand-in showing) before returning. */
+export const PHOTO_HIDDEN_MS = 3350;
+
+/** Emoji stand-ins cycled through on successive vanishes. */
+export const BOO_EMOJIS = ["👻", "🐱", "🐶", "🙋"] as const;
+
+export function isVanishPoke(pokeCount: number): boolean {
+  return pokeCount > 0 && pokeCount % VANISH_EVERY_N_POKES === 0;
+}
+
+/** Stand-in emoji for a vanish poke: poke 5 → 👻, 10 → 🐱, 15 → 🐶, 20 → 🙋, then cycles. */
+export function booEmojiForPoke(pokeCount: number): string {
+  const cycle = Math.floor(Math.max(0, pokeCount) / VANISH_EVERY_N_POKES); // 1 at poke 5
+  return BOO_EMOJIS[Math.max(0, cycle - 1) % BOO_EMOJIS.length];
+}
+
+/** Distinct opening lines for pokes 1–4 — poke 5 is the vanish, see `chatForPoke`. */
+const OPENING_POKES = [
+  "hi ;) you came all the way to poke me?",
+  "poke received — again? 👆",
+  "okay, you've got my attention",
+  "one more poke and I vanish…",
+] as const;
+
+/** Lines for the first poke after she returns, rotated per vanish cycle. */
+const RETURN_POKES = [
+  "missed me? poking already?",
+  "and I'm back — poke away",
+  "boo's over. hi again 👋",
+  "stand-in left. your turn 👆",
+] as const;
+
+const POKE_EMOJIS = ["👋", "✨", "🌙", "💜"] as const;
+
+/**
+ * Full chat text for a photo poke. Every poke says something different:
+ * 1–4 escalate to the vanish, every 5th is the BOO! vanish line, the poke
+ * right after a vanish greets her return, and everything else falls back
+ * to the escalating `POKE_SCRIPT` / `LATE_MOODS` rotation (+ a cycling emoji).
+ */
+export function chatForPoke(pokeCount: number): string {
+  if (isVanishPoke(pokeCount)) {
+    return `BOO! ${booEmojiForPoke(pokeCount)} poof — hiding for 3… 2… 1…`;
+  }
+  if (pokeCount > 1 && pokeCount % VANISH_EVERY_N_POKES === 1) {
+    const cycle = Math.floor(pokeCount / VANISH_EVERY_N_POKES); // 1 at poke 6
+    return RETURN_POKES[Math.max(0, cycle - 1) % RETURN_POKES.length];
+  }
+  if (pokeCount >= 1 && pokeCount <= OPENING_POKES.length) {
+    return OPENING_POKES[pokeCount - 1];
+  }
+  const emoji = POKE_EMOJIS[Math.max(0, pokeCount - 1) % POKE_EMOJIS.length];
+  return `${beatForPoke(pokeCount).message} ${emoji}`;
+}
+
 /** Playful theme-switch quips — controlled rotation, never annoying. */
 export const THEME_QUIPS_DARK: PokeBeat[] = [
   { expression: "surprised", message: "Who turned out the lights?" },

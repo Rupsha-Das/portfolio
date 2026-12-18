@@ -1,9 +1,18 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { IDENTITY } from "@/lib/content";
+import {
+  booEmojiForPoke,
+  chatForPoke,
+  isVanishPoke,
+  PHOTO_HIDDEN_MS,
+  POKE_THROTTLE_MS,
+} from "@/components/studio/portrait-config";
 
 const EDITION = "2026";
+const WELCOME = { id: 0, text: "Hi, I’m Rupsha! 👋" };
 
 /**
  * Opening spread — an art-directed cover, not a stacked column:
@@ -16,6 +25,35 @@ const EDITION = "2026";
  */
 export function Hero() {
   const reduce = useReducedMotion();
+  const [greeting, setGreeting] = useState(WELCOME);
+  const [greetingSide, setGreetingSide] = useState<"left" | "right">("right");
+  const [photoHidden, setPhotoHidden] = useState(false);
+  const pokeCount = useRef(0);
+  const lastPokeAt = useRef(0);
+
+  useEffect(() => {
+    if (greeting.id === 0) return;
+    const timeout = window.setTimeout(() => setGreeting(WELCOME), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [greeting]);
+
+  useEffect(() => {
+    if (!photoHidden) return;
+    const timeout = window.setTimeout(() => setPhotoHidden(false), PHOTO_HIDDEN_MS);
+    return () => window.clearTimeout(timeout);
+  }, [photoHidden]);
+
+  const poke = () => {
+    const now = performance.now();
+    if (lastPokeAt.current > 0 && now - lastPokeAt.current < POKE_THROTTLE_MS) return;
+    lastPokeAt.current = now;
+
+    const id = pokeCount.current + 1;
+    pokeCount.current = id;
+    setGreeting({ id, text: chatForPoke(id) });
+    setGreetingSide(id % 2 === 0 ? "left" : "right");
+    if (isVanishPoke(id)) setPhotoHidden(true);
+  };
 
   const rise = (delay: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 34 },
@@ -61,22 +99,74 @@ export function Hero() {
               transition={{ duration: 1, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
               className="hero-figure"
             >
-              <div className="hero-cutout-frame">
-                <div className="hero-cutout-wrap">
-                  <img
-                    className="hero-cutout"
-                    src="/photos/rupsha-portrait-cutout.png"
-                    alt="Rupsha Das smiling with one hand raised beside her hair"
-                    width={1671}
-                    height={941}
-                    decoding="async"
-                    fetchPriority="high"
-                  />
+              <div className="hero-portrait-stage">
+                <div className="hero-cutout-frame">
+                  <div className="hero-cutout-wrap">
+                    <motion.button
+                      type="button"
+                      onClick={poke}
+                      disabled={photoHidden}
+                      aria-label={photoHidden ? "Rupsha has vanished — an emoji stand-in is saying boo" : "Tap Rupsha’s portrait to say hello"}
+                      data-cursor="SAY HI"
+                      className="hero-photo-button"
+                      whileTap={reduce ? undefined : { scale: 0.96, rotate: -1 }}
+                      animate={photoHidden
+                        ? reduce
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: -8, scale: 0.96, filter: "blur(10px) brightness(0)" }
+                        : { opacity: 1, y: 0, scale: 1, filter: "blur(0px) brightness(1)" }}
+                      transition={{ duration: reduce ? 0.01 : photoHidden ? 0.35 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <img
+                        className="hero-cutout"
+                        src="/photos/rupsha-portrait-cutout.png"
+                        alt="Rupsha Das smiling with one hand raised beside her hair"
+                        width={1671}
+                        height={941}
+                        decoding="async"
+                        fetchPriority="high"
+                      />
+                    </motion.button>
+                  </div>
+                  {photoHidden && (
+                    <motion.div
+                      key={greeting.id}
+                      aria-hidden="true"
+                      className="hero-boo"
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -6 }}
+                      animate={{ opacity: 1, scale: 1, rotate: -3 }}
+                      transition={reduce ? { duration: 0.01 } : { type: "spring", stiffness: 260, damping: 16 }}
+                    >
+                      <span className="hero-boo-emoji">{booEmojiForPoke(greeting.id)}</span>
+                      <span className="hero-boo-word">BOO!</span>
+                    </motion.div>
+                  )}
                 </div>
+                <svg className="hero-greeting-arrow" viewBox="0 0 352 128" aria-hidden="true">
+                  {greetingSide === "right" ? (
+                    <>
+                      <path d="M 288 42 C 274 61, 237 83, 196 100" />
+                      <path d="M 214 97 L 194 102 L 204 84" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M 64 42 C 78 61, 115 83, 156 100" />
+                      <path d="M 138 97 L 158 102 L 148 84" />
+                    </>
+                  )}
+                </svg>
+                <motion.p
+                  key={greeting.id}
+                  role="status"
+                  aria-live="polite"
+                  className={`mono-meta hero-greeting hero-greeting--${greetingSide}`}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 5, rotate: greetingSide === "left" ? -9 : 9 }}
+                  animate={{ opacity: 1, y: 0, rotate: greetingSide === "left" ? -6 : 6 }}
+                  transition={{ duration: 0.24 }}
+                >
+                  {greeting.text}
+                </motion.p>
               </div>
-              <figcaption className="mono-meta hero-caption">
-                Fig. 01 — {IDENTITY.name}
-              </figcaption>
             </motion.figure>
 
             {/* marks + scroll cue */}

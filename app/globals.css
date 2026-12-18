@@ -670,10 +670,31 @@ a:hover .logo-block {
   width: 100%;
   height: 100%;
 }
+.hero-photo-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+  touch-action: manipulation;
+}
+.hero-photo-button:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 5px;
+}
+.hero-photo-button:disabled {
+  cursor: wait;
+}
+.hero-portrait-stage {
+  position: relative;
+  width: min(100%, 22rem);
+}
 .hero-cutout-frame {
   position: relative;
   display: block;
-  width: min(100%, 22rem);
+  width: 100%;
   height: auto;
   aspect-ratio: 1.776;
   max-height: min(40svh, 15rem);
@@ -689,9 +710,76 @@ a:hover .logo-block {
     drop-shadow(0 0 4px var(--red));
   animation: hero-cutout-flash 10s linear infinite;
 }
-.hero-caption {
-  margin-top: 0.5rem;
-  text-align: center;
+.hero-greeting-arrow {
+  position: absolute;
+  top: -8rem;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 8rem;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-greeting {
+  position: absolute;
+  top: -7.5rem;
+  z-index: 3;
+  margin: 0;
+  padding: 0.38rem 0.62rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--red);
+  color: var(--ink);
+  font-size: clamp(0.58rem, 0.8vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  transition: left 220ms ease, right 220ms ease;
+}
+.hero-greeting--right {
+  right: 0.5rem;
+  transform: rotate(6deg);
+}
+.hero-greeting--left {
+  left: 0.5rem;
+  transform: rotate(-6deg);
+}
+/* Emoji stand-in that says BOO! while the portrait is vanished (every 5th poke). */
+.hero-boo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  pointer-events: none;
+}
+.hero-boo-emoji {
+  font-size: clamp(3.25rem, 11vw, 5.25rem);
+  line-height: 1;
+  filter: drop-shadow(0 0 0 var(--paper)) drop-shadow(3px 3px 0 var(--red));
+  animation: boo-bob 0.85s ease-in-out infinite alternate;
+}
+.hero-boo-word {
+  font-family: var(--font-archivo);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 4.5vw, 2.1rem);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-shadow: 3px 3px 0 var(--red);
+}
+@keyframes boo-bob {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-9px) rotate(3deg);
+  }
 }
 @keyframes hero-cutout-flash {
   0%, 89%, 96%, 100% {
@@ -734,19 +822,33 @@ a:hover .logo-block {
     font-size: clamp(0.9rem, 3.7vw, 1.05rem);
     line-height: 1.48;
   }
-  .hero-cutout-frame {
+  .hero-portrait-stage {
     width: min(100%, 18rem);
+  }
+  .hero-cutout-frame {
+    width: 100%;
     height: auto;
     max-height: min(38svh, 12rem);
     aspect-ratio: 1.776;
   }
   .hero-figure {
+    margin-top: 5rem;
     justify-self: center;
     align-self: center;
   }
-  .hero-caption {
-    max-width: 8rem;
+  .hero-greeting-arrow {
+    top: -5rem;
+    height: 5rem;
+  }
+  .hero-greeting {
+    top: -4.7rem;
     font-size: 0.55rem;
+  }
+  .hero-greeting--right {
+    right: 0.15rem;
+  }
+  .hero-greeting--left {
+    left: 0.15rem;
   }
   .hero-under {
     margin-top: 0.75rem;
@@ -759,8 +861,11 @@ a:hover .logo-block {
   .hero-bio {
     font-size: 0.88rem;
   }
-  .hero-cutout-frame {
+  .hero-portrait-stage {
     width: min(100%, 16rem);
+  }
+  .hero-cutout-frame {
+    width: 100%;
     max-height: min(34svh, 10rem);
   }
 }
@@ -900,6 +1005,10 @@ a:hover .logo-block {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-boo-emoji,
+  .portrait-boo-emoji {
+    animation: none;
+  }
   .hero-cutout {
     animation: none;
   }
@@ -1019,6 +1128,31 @@ a:hover .logo-block {
     rgba(0, 0, 0, 0.38) 93%,
     transparent 100%
   );
+}
+/* Emoji stand-in that says BOO! while the Manifesto photo is vanished (every 5th poke). */
+.portrait-boo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  pointer-events: none;
+}
+.portrait-boo-emoji {
+  font-size: clamp(4rem, 13vw, 7rem);
+  line-height: 1;
+  filter: drop-shadow(4px 4px 0 var(--red));
+  animation: boo-bob 0.85s ease-in-out infinite alternate;
+}
+.portrait-boo-word {
+  font-family: var(--font-archivo);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 5.5vw, 3rem);
+  letter-spacing: 0.04em;
+  color: var(--paper);
+  text-shadow: 4px 4px 0 var(--red);
 }
 @media (max-width: 640px) {
   .portrait-stage {

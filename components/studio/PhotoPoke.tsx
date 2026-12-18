@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { beatForPoke, POKE_THROTTLE_MS } from "./portrait-config";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  booEmojiForPoke,
+  chatForPoke,
+  isVanishPoke,
+  PHOTO_HIDDEN_MS,
+  POKE_THROTTLE_MS,
+} from "./portrait-config";
 import { TornEdge } from "@/components/ui/TornEdge";
 
 type Side = "left" | "right";
@@ -11,6 +17,7 @@ const WELCOME: PhotoDialogue = { id: 0, text: "Hi, I’m Rupsha!", side: "left" 
 
 /** Real-photo version of the portrait's existing tap-to-chat interaction. */
 export function PhotoPoke() {
+  const reduce = useReducedMotion();
   const [dialogue, setDialogue] = useState<PhotoDialogue>(WELCOME);
   const [photoHidden, setPhotoHidden] = useState(false);
   const pokeCount = useRef(0);
@@ -24,7 +31,7 @@ export function PhotoPoke() {
 
   useEffect(() => {
     if (!photoHidden) return;
-    const timeout = window.setTimeout(() => setPhotoHidden(false), 3350);
+    const timeout = window.setTimeout(() => setPhotoHidden(false), PHOTO_HIDDEN_MS);
     return () => window.clearTimeout(timeout);
   }, [photoHidden]);
 
@@ -35,13 +42,12 @@ export function PhotoPoke() {
 
     const id = pokeCount.current + 1;
     pokeCount.current = id;
-    const vanishes = id % 20 === 0;
     setDialogue({
       id,
-      text: vanishes ? "Poof! I’ll be back in three seconds." : beatForPoke(id).message,
+      text: chatForPoke(id),
       side: id % 2 === 1 ? "right" : "left",
     });
-    if (vanishes) setPhotoHidden(true);
+    if (isVanishPoke(id)) setPhotoHidden(true);
   };
 
   const side = dialogue.side;
@@ -79,7 +85,7 @@ export function PhotoPoke() {
         <button
           type="button"
           onClick={poke}
-          aria-label={photoHidden ? "Rupsha is taking a three-second break" : "Tap Rupsha’s photo to chat"}
+          aria-label={photoHidden ? "Rupsha has vanished — an emoji stand-in is saying boo" : "Tap Rupsha’s photo to chat"}
           disabled={photoHidden}
           data-cursor="SAY HI"
           className="portrait-photo-button"
@@ -97,6 +103,19 @@ export function PhotoPoke() {
             transition={{ duration: photoHidden ? 0.35 : 0.55, ease: [0.22, 1, 0.36, 1] }}
           />
         </button>
+        {photoHidden && (
+          <motion.div
+            key={dialogue.id}
+            aria-hidden="true"
+            className="portrait-boo"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -6 }}
+            animate={{ opacity: 1, scale: 1, rotate: -3 }}
+            transition={reduce ? { duration: 0.01 } : { type: "spring", stiffness: 260, damping: 16 }}
+          >
+            <span className="portrait-boo-emoji">{booEmojiForPoke(dialogue.id)}</span>
+            <span className="portrait-boo-word">BOO!</span>
+          </motion.div>
+        )}
       </figure>
     </div>
   );
